@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小五中文科學習遊戲（第二段考）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;background:linear-gradient(170deg,#d0ecff,#e8dcff 60%,#ffe4f0);color:#33365e;min-height:100vh}
+#app{max-width:900px;margin:0 auto;padding:14px 14px 60px}
+.screen{display:none;animation:fade .25s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.tb-btn{background:#fff;border:2px solid #d8ccff;border-radius:14px;padding:8px 14px;font-size:.95rem;cursor:pointer;color:#33365e;font-family:inherit;font-weight:700}
+.tb-btn:hover{background:#f1ebff}
+.tb-title{font-size:1rem;font-weight:800;text-align:center;flex:1}
+.scoreline{display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.score{background:#fff;border-radius:14px;padding:8px 18px;font-weight:800;border:2px solid #d8ccff}
+.score.p0{border-color:#4d96ff}
+.score.p1{border-color:#ff8fab}
+.hero{background:linear-gradient(120deg,#4d96ff,#9b5de5);color:#fff;border-radius:24px;padding:26px 22px;margin-bottom:18px;box-shadow:0 8px 24px rgba(77,150,255,.28)}
+.hero h1{font-size:1.8rem;margin-bottom:6px}
+.hero p{opacity:.93;font-size:1rem;line-height:1.7}
+.modes{display:flex;gap:12px;margin:14px 0}
+.mode-btn{flex:1;background:#fff;border:3px solid #d8ccff;border-radius:18px;padding:16px;text-align:center;font-size:1.2rem;font-weight:800;cursor:pointer;font-family:inherit}
+.mode-btn.sel{border-color:#06d6a0;background:#e9fbf7;box-shadow:0 4px 12px rgba(6,214,160,.2)}
+.mode-btn small{display:block;font-size:.8rem;color:#7a7fae;font-weight:600;margin-top:4px}
+.name-row{display:flex;gap:12px;margin-bottom:14px}
+.name-box{flex:1}
+.name-box label{font-weight:700;font-size:.9rem;display:block;margin-bottom:4px}
+.name-box input{width:100%;padding:10px;border:2px solid #d8ccff;border-radius:12px;font-size:1.05rem;font-family:inherit;background:#fff}
+.unit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.unit-card{background:#fff;border-radius:22px;padding:18px;cursor:pointer;border:3px solid transparent;box-shadow:0 6px 18px rgba(90,90,160,.12);transition:.15s}
+.unit-card:hover{transform:translateY(-3px)}
+.unit-card .u-num{font-size:.85rem;font-weight:800;color:#fff;display:inline-block;padding:3px 12px;border-radius:999px;margin-bottom:8px}
+.unit-card h3{font-size:1.22rem;margin-bottom:4px}
+.unit-card .u-tag{color:#7a7fae;font-size:.88rem;margin-bottom:12px;line-height:1.5}
+.ustars{font-size:1.25rem;letter-spacing:3px}
+.ustars .off{color:#e3e0f5}
+.uc1{border-color:#ffd1de}.uc1 .u-num{background:#ff8fab}
+.uc2{border-color:#b8f0e4}.uc2 .u-num{background:#06d6a0}
+.uc3{border-color:#ffe3a8}.uc3 .u-num{background:#ffb703}
+.uc4{border-color:#c3ddff}.uc4 .u-num{background:#4d96ff}
+.uc5{border-color:#dcc9ff}.uc5 .u-num{background:#9b5de5}
+.uc6{border-color:#b5e6f0}.uc6 .u-num{background:#00b4d8}
+.ucm{border-color:#e3ccff}.ucm .u-num{background:#845ef7}
+.btn{display:inline-block;border:none;border-radius:16px;padding:14px 26px;font-size:1.12rem;font-weight:800;cursor:pointer;color:#fff;font-family:inherit;transition:.15s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn-primary{background:linear-gradient(120deg,#06d6a0,#00b4d8)}
+.btn-gold{background:linear-gradient(120deg,#ffb703,#ff8c42)}
+.btn-ghost{background:#fff;color:#33365e;border:2px solid #d8ccff}
+.btn-green{background:#06d6a0}
+.btn-red{background:#ef476f}
+.btn:disabled{opacity:.6;cursor:default;transform:none}
+.card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 6px 18px rgba(90,90,160,.12);margin-bottom:14px}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.qcount{font-weight:800;color:#7a7fae;font-size:1rem}
+.qtags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.78rem;font-weight:800;padding:4px 12px;border-radius:999px;background:#f1ebff;color:#6c5ce7}
+.tag.t2{background:#fff3d6;color:#b07d00}
+.tag.t3{background:#e9fbf7;color:#0b7d6f}
+.qtext{font-size:1.32rem;line-height:1.75;font-weight:700;margin:6px 0 16px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:3px solid #ddd6ff;border-radius:16px;padding:13px 16px;margin:9px 0;font-size:1.12rem;cursor:pointer;font-family:inherit;color:#33365e;transition:.12s}
+.opt:hover{border-color:#06d6a0;transform:translateY(-1px)}
+.opt .ltag{background:#eeeaff;color:#6c5ce7;font-weight:900;min-width:34px;text-align:center;border-radius:10px;padding:4px 0;font-size:1rem;flex-shrink:0}
+.opt.correct{border-color:#06d6a0;background:#e9fbf7}
+.opt.correct .ltag{background:#06d6a0;color:#fff}
+.opt.wrong{border-color:#ef476f;background:#ffe9ef}
+.opt.wrong .ltag{background:#ef476f;color:#fff}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:16px;border-radius:16px;padding:14px 16px;font-size:1.03rem;line-height:1.75;font-weight:600}
+.fb.show{display:block;animation:fade .2s}
+.fb.ok{background:#e9fbf7;border:2px solid #06d6a0;color:#0b6e62}
+.fb.bad{background:#ffe9ef;border:2px solid #ef476f;color:#a0244a}
+.fb .fb-title{font-weight:900;font-size:1.15rem;margin-bottom:4px}
+.next-row{margin-top:14px;text-align:right}
+.blank{display:inline-block;min-width:110px;text-align:center;border-bottom:3px solid #06d6a0;font-weight:900;color:#06d6a0;margin:0 4px}
+.heart{color:#ef476f;font-size:1.25rem}
+.turnbar{background:#fff;border-radius:16px;padding:10px 16px;margin-bottom:12px;font-weight:900;font-size:1.1rem;display:flex;justify-content:space-between;align-items:center;border:3px solid #d8ccff}
+.turnbar.p0{border-color:#4d96ff;background:#e8f2ff}
+.turnbar.p1{border-color:#ff8fab;background:#fff0f4}
+.round-banner{background:#06d6a0;color:#fff;border-radius:16px;padding:12px 18px;font-weight:900;font-size:1.15rem;margin-bottom:12px;text-align:center}
+.flash{min-height:230px;display:flex;flex-direction:column;justify-content:center}
+.flash .f-t{font-size:1.45rem;font-weight:900;margin-bottom:10px}
+.flash .f-d{font-size:1.13rem;line-height:1.9}
+.fnav{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.fnav .fcount{font-weight:800;color:#7a7fae}
+.mcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mcol-title{font-weight:800;margin-bottom:8px;color:#7a7fae;font-size:.95rem;text-align:center}
+.mitem{border:3px solid #ddd6ff;background:#fff;border-radius:16px;padding:12px 10px;text-align:center;font-size:1rem;font-weight:700;cursor:pointer;line-height:1.5;margin:6px 0;font-family:inherit;color:#33365e;transition:.12s}
+.mitem:hover{border-color:#06d6a0}
+.mitem.sel{border-color:#ff8c42;background:#fff3d6}
+.mitem.done{border-color:#06d6a0;background:#e9fbf7;cursor:default}
+.mitem.shake{animation:shake .4s}
+.oitem{border:3px solid #ddd6ff;background:#fff;border-radius:16px;padding:14px;font-size:1.1rem;font-weight:700;cursor:pointer;margin:9px 0;text-align:center;font-family:inherit;color:#33365e}
+.oitem.done{border-color:#06d6a0;background:#e9fbf7;cursor:default}
+.oitem .num{display:inline-block;background:#06d6a0;color:#fff;border-radius:50%;width:30px;height:30px;line-height:30px;margin-right:8px;font-weight:900}
+.oitem.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.result-hero{text-align:center;padding:26px 16px}
+.bigscore{font-size:3.2rem;font-weight:900;margin:6px 0}
+.rstars{font-size:2.6rem;letter-spacing:8px;margin:14px 0}
+.rstars .got{color:#ffb703}
+.rstars .no{color:#e3e0f5}
+.rmsg{font-size:1.25rem;font-weight:800;margin:8px 0}
+.rsub{color:#7a7fae;font-weight:700;line-height:1.7}
+.rbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.star-table{width:100%;border-collapse:collapse}
+.star-table th,.star-table td{border-bottom:2px solid #eeeaff;padding:12px;text-align:center;font-size:1rem}
+.star-table th{color:#7a7fae}
+.star-table .ttl{font-weight:900;font-size:1.1rem}
+.reward{background:#fff7e0;border:2px solid #ffd76b;border-radius:16px;padding:12px 16px;margin-top:14px;line-height:1.9;font-weight:700}
+.overlay{position:fixed;inset:0;background:rgba(40,40,80,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.obox{background:#fff;border-radius:24px;padding:26px;text-align:center;max-width:420px;width:100%}
+.obox h2{margin-bottom:8px}
+.obox p{color:#7a7fae;font-weight:700;margin-bottom:16px;line-height:1.7}
+.conf{position:fixed;top:-20px;z-index:200;border-radius:3px;animation-name:fall;animation-timing-function:linear;animation-fill-mode:forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+.hint{background:#f1ebff;border-radius:14px;padding:10px 14px;color:#6c5ce7;font-weight:700;margin-top:10px;font-size:.95rem;line-height:1.6}
+.footer-note{margin-top:20px;color:#7a7fae;font-size:.88rem;line-height:1.8;text-align:center}
+.small-btn{background:none;border:none;color:#7a7fae;text-decoration:underline;cursor:pointer;font-family:inherit;font-size:.9rem}
+.hidden{display:none!important}
+.sec-title{font-size:1.35rem;font-weight:900;margin:22px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.paper-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.paper-card{background:#fff;border-radius:22px;padding:18px;border:3px solid #d8ccff;box-shadow:0 6px 18px rgba(90,90,160,.12);cursor:pointer;transition:.15s}
+.paper-card:hover{transform:translateY(-3px)}
+.paper-card.pa{border-color:#b5e6f0}
+.paper-card.pb{border-color:#ffe3a8}
+.paper-card h3{font-size:1.18rem;margin:6px 0}
+.paper-card .p-tag{display:inline-block;font-size:.8rem;font-weight:800;color:#fff;background:#00b4d8;padding:3px 10px;border-radius:999px}
+.paper-card.pb .p-tag{background:#ffb703}
+.paper-card .p-meta{color:#7a7fae;font-size:.9rem;line-height:1.6;margin:6px 0 10px;font-weight:700}
+.paper-card .p-stars{font-size:1.25rem;letter-spacing:3px}
+.name-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{background:#f1ebff;border:2px solid #ddd6ff;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:.82rem;font-weight:700;color:#6c5ce7;cursor:pointer}
+.chip:hover{background:#e9e2ff}
+.exam-progress{background:#fff;border:2px solid #d8ccff;border-radius:14px;padding:8px 14px;font-weight:800;color:#7a7fae;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.92rem}
+.exam-progress .ep-marks{color:#ff8c42}
+.sec-table{width:100%;border-collapse:collapse;margin:10px 0}
+.sec-table td{border-bottom:2px solid #eeeaff;padding:9px 6px;font-size:.95rem}
+.sec-table td:last-child{text-align:right;font-weight:900;color:#ff8c42}
+.hintline{background:#fff7e0;border:2px solid #ffd76b;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:700;line-height:1.7;color:#8a6500;font-size:.95rem}
+.bank{display:flex;flex-wrap:wrap;gap:8px;background:#f8f5ff;border-radius:16px;padding:12px;margin:10px 0 16px;position:sticky;top:6px;z-index:5;border:2px solid #e2d9ff;box-shadow:0 6px 14px rgba(90,90,160,.14)}
+.wb-chip{background:#fff;border:3px solid #ddd6ff;border-radius:12px;padding:8px 14px;font-family:inherit;font-size:1.05rem;font-weight:800;color:#33365e;cursor:pointer}
+.wb-chip.sel{border-color:#ff8c42;background:#fff3d6;transform:translateY(-2px)}
+.wb-chip.used{opacity:.3;text-decoration:line-through;cursor:default}
+.wb-item{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;padding:10px 0;border-bottom:2px dashed #eeeaff;font-size:1.08rem;font-weight:700;line-height:1.8}
+.wb-num{color:#7a7fae;font-weight:900;min-width:22px}
+.wb-blank{display:inline-block;min-width:92px;padding:1px 10px;border-bottom:3px solid #06d6a0;color:#06d6a0;font-weight:900;cursor:pointer;text-align:center}
+.wb-blank.filled{background:#e9fbf7;border-radius:8px 8px 0 0}
+.wb-blank.ok{border-color:#06d6a0;background:#e9fbf7;color:#0b7d6f}
+.wb-blank.no{border-color:#ef476f;background:#ffe9ef;color:#a0244a}
+.wb-ans{font-size:.86rem;color:#a0244a;font-weight:800;display:block}
+.mgroup{background:#fff;border-radius:18px;padding:14px;margin:12px 0;border:2px solid #eeeaff}
+.mgroup h4{font-size:1rem;margin-bottom:10px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mcell{border:3px solid #ddd6ff;background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;text-align:left;font-family:inherit;font-size:1rem;font-weight:700;color:#33365e;cursor:pointer;line-height:1.5;width:100%}
+.mcell.sel{border-color:#ff8c42;background:#fff3d6}
+.mcell.ok{border-color:#06d6a0;background:#e9fbf7}
+.mcell.no{border-color:#ef476f;background:#ffe9ef}
+.mcell .pair{float:right;font-weight:900;color:#6c5ce7}
+.catwrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.catbox{border:3px dashed #b8f0e4;border-radius:16px;padding:10px;min-height:90px;background:#f7fffc}
+.catbox h4{font-size:.92rem;color:#0b7d6f;margin-bottom:8px;text-align:center}
+.cat-items{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.citem{background:#fff;border:3px solid #ddd6ff;border-radius:12px;padding:7px 10px;font-family:inherit;font-size:.95rem;font-weight:800;color:#33365e;cursor:pointer}
+.citem.sel{border-color:#ff8c42;background:#fff3d6}
+.citem.ok{border-color:#06d6a0;background:#e9fbf7}
+.citem.no{border-color:#ef476f;background:#ffe9ef}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.vennzones{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
+.vzone{border:3px dashed #dcc9ff;border-radius:16px;padding:10px;min-height:110px;background:#fcfaff}
+.vzone h4{font-size:.9rem;text-align:center;color:#6c5ce7;margin-bottom:8px}
+.vchip{display:block;width:100%;background:#fff;border:2px solid #ddd6ff;border-radius:10px;padding:7px 8px;font-family:inherit;font-size:.88rem;font-weight:700;color:#33365e;cursor:pointer;margin:6px 0;text-align:left}
+.vchip.sel{border-color:#ff8c42;background:#fff3d6}
+.vchip.ok{border-color:#06d6a0;background:#e9fbf7}
+.vchip.no{border-color:#ef476f;background:#ffe9ef}
+.exam-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.wrong-item{background:#fff7f9;border:2px solid #ffd1de;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:.95rem;line-height:1.7}
+.wrong-item b{color:#a0244a}
+.old-details{margin-top:22px;background:#fff;border-radius:18px;padding:14px;border:2px solid #e2d9ff;box-shadow:0 6px 18px rgba(90,90,160,.08)}
+.old-details summary{cursor:pointer;font-weight:900;color:#6c5ce7;font-size:1.02rem;line-height:1.6}
+.old-details .sec-title{margin-top:16px}
+.paper-card.pc{border-color:#dcc9ff}
+.paper-card.pc .p-tag{background:#9b5de5}
+.paper-card.pd{border-color:#ffd1de}
+.paper-card.pd .p-tag{background:#ff8fab}
+.order-seq{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;background:#f8f5ff;border:2px dashed #dcc9ff;border-radius:14px;padding:10px;margin:10px 0}
+.ord-chip{background:#fff;border:3px solid #ddd6ff;border-radius:12px;padding:8px 12px;font-family:inherit;font-size:.98rem;font-weight:800;color:#33365e;cursor:pointer;line-height:1.5}
+.ord-chip.sel{border-color:#ff8c42;background:#fff3d6}
+.ord-chip.ok{border-color:#06d6a0;background:#e9fbf7}
+.ord-chip.no{border-color:#ef476f;background:#ffe9ef}
+.ord-num{display:inline-block;background:#6c5ce7;color:#fff;border-radius:999px;padding:0 8px;margin-right:6px;font-size:.8rem}
+.ord-pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.passage{background:#fbf9ff;border:2px solid #e2d9ff;border-radius:16px;padding:12px 14px;margin:10px 0;line-height:2;font-size:1.03rem;max-height:340px;overflow:auto}
+.passage summary{cursor:pointer;font-weight:900;color:#6c5ce7;margin-bottom:6px}
+.passage .p-body{white-space:pre-wrap;font-weight:600;color:#33365e}
+.chk{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:3px solid #ddd6ff;border-radius:16px;padding:12px 14px;margin:8px 0;font-size:1.05rem;cursor:pointer;font-family:inherit;color:#33365e;line-height:1.6}
+.chk .box{width:26px;height:26px;border:3px solid #b9a8ff;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff}
+.chk.sel{border-color:#ff8c42;background:#fff3d6}
+.chk.sel .box{background:#ff8c42;border-color:#ff8c42}
+.chk.ok{border-color:#06d6a0;background:#e9fbf7}
+.chk.ok .box{background:#06d6a0;border-color:#06d6a0}
+.chk.no{border-color:#ef476f;background:#ffe9ef}
+.chk.no .box{background:#ef476f;border-color:#ef476f}
+.sent-pool{display:flex;flex-wrap:wrap;gap:8px;background:#f8f5ff;border:2px dashed #dcc9ff;border-radius:14px;padding:10px;margin:10px 0}
+.sent-chip{background:#fff;border:3px solid #ddd6ff;border-radius:12px;padding:8px 12px;font-family:inherit;font-size:1.02rem;font-weight:800;color:#33365e;cursor:pointer}
+.sent-chip.sel{border-color:#ff8c42;background:#fff3d6}
+.sent-chip.used{opacity:.35;cursor:default}
+.sent-seq{display:flex;flex-wrap:wrap;gap:6px;min-height:54px;background:#f7fffc;border:2px dashed #b8f0e4;border-radius:14px;padding:10px;margin:10px 0;font-size:1.08rem;font-weight:800;line-height:2}
+.sent-seq .sent-chip{background:#e9fbf7;border-color:#06d6a0}
+.punc-bank{display:flex;flex-wrap:wrap;gap:8px;background:#f8f5ff;border:2px solid #e2d9ff;border-radius:14px;padding:10px;margin:10px 0;position:sticky;top:6px;z-index:5}
+.punc-chip{background:#fff;border:3px solid #ddd6ff;border-radius:10px;padding:8px 14px;font-family:inherit;font-size:1.15rem;font-weight:900;color:#33365e;cursor:pointer}
+.punc-chip.sel{border-color:#ff8c42;background:#fff3d6}
+.punc-text{font-size:1.15rem;line-height:2.4;font-weight:700;letter-spacing:1px}
+.punc-blank{display:inline-block;min-width:30px;padding:0 4px;border-bottom:3px solid #06d6a0;text-align:center;color:#06d6a0;font-weight:900;cursor:pointer}
+.punc-blank.filled{background:#e9fbf7;border-radius:6px 6px 0 0}
+.punc-blank.ok{border-color:#06d6a0;background:#e9fbf7;color:#0b7d6f}
+.punc-blank.no{border-color:#ef476f;background:#ffe9ef;color:#a0244a}
+.punc-ans{font-size:.9rem;color:#a0244a;font-weight:900;margin-left:4px}
+.analysis-card{background:linear-gradient(120deg,#e8f6ff,#f3ecff);border:3px solid #b8d8ff}
+.analysis-card h2{margin-bottom:8px}
+.analysis-card p{color:#5a5f8a;font-weight:700;line-height:1.7;margin-bottom:12px}
+.tips{margin:10px 0 0 22px;line-height:1.9;font-weight:700;color:#33365e}
+.tbl{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;border-radius:14px;overflow:hidden}
+.tbl th,.tbl td{border-bottom:2px solid #eeeaff;padding:10px 8px;font-size:.95rem;text-align:left;vertical-align:top}
+.tbl th{background:#f1ebff;color:#6c5ce7;font-weight:900}
+.tbl tr:last-child td{border-bottom:none}
+.scene-card{background:linear-gradient(180deg,#fff8e8,#fff);border:3px solid #ffe0a3;border-radius:18px;padding:14px;margin:10px 0 16px;text-align:center}
+.scene-title{font-weight:900;color:#8a6500;line-height:1.6;margin-bottom:8px}
+.scene-people{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:8px 0}
+.sp{font-size:.85rem;font-weight:800;color:#5a5f8a}
+.sp .face{font-size:2.7rem;line-height:1.2}
+.scene-bubble{display:inline-block;background:#fff;border:3px solid #ffd1de;border-radius:16px;padding:8px 14px;font-weight:800;color:#a0244a;margin-top:4px;line-height:1.6}
+.exam-table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;border-radius:14px;overflow:hidden}
+.exam-table th,.exam-table td{border:2px solid #e2d9ff;padding:10px;font-size:1rem;text-align:left;vertical-align:middle}
+.exam-table th{background:#f1ebff;color:#6c5ce7;font-weight:900}
+.exam-table td:first-child{font-weight:800}
+.tb-blank{display:inline-block;min-width:140px;padding:2px 10px;border-bottom:3px solid #06d6a0;color:#06d6a0;font-weight:900;cursor:pointer}
+.tb-blank.filled{background:#e9fbf7;border-radius:8px 8px 0 0}
+.tb-blank.ok{border-color:#06d6a0;background:#e9fbf7;color:#0b7d6f}
+.tb-blank.no{border-color:#ef476f;background:#ffe9ef;color:#a0244a}
+.tb-letter{display:inline-block;background:#6c5ce7;color:#fff;border-radius:8px;padding:1px 7px;font-size:.8rem;font-weight:900;margin-right:6px}
+@media(max-width:620px){.vennzones{grid-template-columns:1fr}.mgrid,.catwrap{gap:8px}.mcell,.citem{font-size:.92rem;padding:8px}.vchip{font-size:.92rem}.hero h1{font-size:1.45rem}.qtext{font-size:1.15rem}.passage{max-height:280px}.punc-text{font-size:1.05rem}.tbl th,.tbl td{font-size:.85rem;padding:8px 5px}.exam-table th,.exam-table td{font-size:.9rem;padding:7px 6px}.tb-blank{min-width:96px}}
+</style>
+</head>
+<body>
+<div id="lockScreen" style="position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#4d96ff,#764ba2);display:flex;align-items:center;justify-content:center;z-index:9999">
+  <div style="background:#fff;border-radius:24px;padding:40px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:360px;width:90%">
+    <div style="font-size:3rem;margin-bottom:10px">🔒</div>
+    <h2 style="margin-bottom:8px;color:#33365e">請輸入密碼</h2>
+    <p style="color:#7a7fae;margin-bottom:20px;font-size:.9rem">請向家長索取密碼</p>
+    <input type="password" id="pwdInput" placeholder="密碼" style="width:100%;padding:14px;border:3px solid #ddd6ff;border-radius:14px;font-size:1.2rem;text-align:center;font-family:inherit;margin-bottom:14px;box-sizing:border-box">
+    <div id="pwdErr" style="color:#ef476f;font-weight:700;margin-bottom:10px;display:none">密碼不正確，請再試一次</div>
+    <button id="pwdBtn" style="width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(120deg,#9b5de5,#ff8fab);color:#fff;font-size:1.1rem;font-weight:800;cursor:pointer;font-family:inherit">確認</button>
+  </div>
+</div>
+<div id="app" style="display:none">
+<div class="topbar">
+  <button class="tb-btn" id="backBtn" onclick="goHome()">&#8592; 主頁</button>
+  <div class="tb-title" id="tbTitle">小五中文科 · 第二段考</div>
+  <button class="tb-btn" id="soundBtn" onclick="toggleSound()">聲音：開</button>
+</div>
+<div id="scoreline" class="scoreline"></div>
+
+<div id="screen-home" class="screen">
+  <div class="hero">
+    <h1>小五中文科學習遊戲</h1>
+    <p>第二段考準備 &#9733; 詞語運用、句子加工、標點、閱讀理解<br>全部答案點選作答，毋須打字；另附第一段考重溫及第二段考預測卷。</p>
+  </div>
+  <div class="card">
+    <div class="modes">
+      <div class="mode-btn" id="modeSingle" onclick="setMode('single')">單人模式<small>自己挑戰，收集星星</small></div>
+      <div class="mode-btn" id="modeTwo" onclick="setMode('two')">親子對戰<small>家長與孩子輪流出戰</small></div>
+    </div>
+    <div class="name-row" id="nameRow">
+      <div class="name-box"><label>玩家一（家長）</label><input id="name1" value="爸爸" oninput="saveNames()"><div class="name-chips"><button class="chip" onclick="quickName(1,'爸爸')">爸爸</button><button class="chip" onclick="quickName(1,'媽媽')">媽媽</button></div></div>
+      <div class="name-box"><label>玩家二（孩子）</label><input id="name2" value="孩子" oninput="saveNames()"><div class="name-chips"><button class="chip" onclick="quickName(2,'孩子')">孩子</button><button class="chip" onclick="quickName(2,'姐姐')">姐姐</button><button class="chip" onclick="quickName(2,'妹妹')">妹妹</button><button class="chip" onclick="quickName(2,'哥哥')">哥哥</button><button class="chip" onclick="quickName(2,'弟弟')">弟弟</button></div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-weight:800">星星總數：<span id="totalStars" style="color:#ff8c42;font-size:1.3rem">0</span> / <span id="maxStars">20</span></span>
+      <button class="btn btn-gold" style="padding:10px 18px;font-size:1rem" onclick="showStars()">星星總成績表</button>
+      <button class="small-btn" onclick="resetAll()">重設全部進度</button>
+    </div>
+  </div>
+  <h2 class="sec-title">第二段考能力訓練 <span class="tag t3">閱讀理解 + 語文運用</span></h2>
+  <div class="unit-grid" id="newUnitGrid"></div>
+  <h2 class="sec-title">模擬試卷 <span class="tag t3">第一段考重溫 + 第二段考預測</span></h2>
+  <div class="paper-grid" id="newPaperGrid"></div>
+  <div class="card analysis-card">
+    <h2>第二段考分析與攻略</h2>
+    <p>對照第一段考題型，整理第二段考的出題方向、閱讀策略和每節答題技巧。</p>
+    <button class="btn btn-gold" onclick="showAnalysis()">查看分析與答題技巧</button>
+  </div>
+  <div class="footer-note">玩法：先看「溫習小錦囊」，再答題。答錯時會顯示解說，溫故知新！<br>每完成一單元獲 1 顆星；小測和模擬卷按分數換星。<br>全部答案點選作答，小朋友不用輸入中文。</div>
+</div>
+
+<div id="screen-review" class="screen">
+  <div class="round-banner">溫習小錦囊（先讀一讀，再出戰！）</div>
+  <div class="card flash" id="flashCard"></div>
+  <div class="fnav">
+    <button class="btn btn-ghost" onclick="revNav(-1)">上一張</button>
+    <span class="fcount" id="revCount">1 / 1</span>
+    <button class="btn btn-ghost" onclick="revNav(1)">下一張</button>
+  </div>
+  <div class="next-row"><button class="btn btn-primary" onclick="startRounds()">開始答題！</button></div>
+</div>
+
+<div id="screen-quiz" class="screen"></div>
+<div id="screen-match" class="screen"></div>
+<div id="screen-order" class="screen"></div>
+<div id="screen-exam" class="screen"></div>
+
+<div id="screen-exam-result" class="screen">
+  <div class="card result-hero" id="examResultBox"></div>
+</div>
+
+<div id="screen-result" class="screen">
+  <div class="card result-hero" id="resultBox"></div>
+</div>
+
+<div id="screen-stars" class="screen">
+  <div class="card">
+    <h2 style="margin-bottom:14px">星星總成績表</h2>
+    <table class="star-table" id="starTable"></table>
+    <div class="reward" id="rewardBox"></div>
+    <div class="next-row"><button class="btn btn-primary" onclick="goHome()">返回主頁</button></div>
+  </div>
+</div>
+
+<div id="screen-analysis" class="screen"></div>
+</div>
+
+<script>
+function MC(q,o,a,e){return{type:'mc',q:q,opts:o,ans:a,explain:e}}
+function TF(q,a,e){return{type:'tf',q:q,ans:a,explain:e}}
+function MU(q,o,a,e){return{type:'multi',q:q,opts:o,ans:a,explain:e}}
+function RMC(p,q,o,a,e){var x=MC(q,o,a,e);x.passage=p;return x}
+function RTF(p,q,a,e){var x=TF(q,a,e);x.passage=p;return x}
+function RMU(p,q,o,a,e){var x=MU(q,o,a,e);x.passage=p;return x}
+
+var PWATCH='外婆的抽屜裏，收藏着一隻舊手錶。錶帶早已褪色，錶面也有幾道細小的刮痕，但只要上緊發條，指針仍會滴答滴答地向前走。\n小時候，我總愛趴在桌邊看它。外婆說，這隻手錶是她年輕時用第一份薪水買的，陪她走過許多忙碌的日子。她每天清晨五時便起牀，先替家人準備早餐，再到工廠上班。無論多累，她從不遲到，也從不埋怨。\n我升上五年級後，功課愈來愈多。我常常把作業留到晚上，一邊打呵欠，一邊匆忙地寫，結果錯漏百出。有一次，我把測驗卷帶回家，分數低得不敢給媽媽看。外婆沒有責備我，只把手錶放在我手心，說：「時間不會停下來等人。你今天怎樣用時間，明天就會有怎樣的結果。」\n那天晚上，我第一次認真地訂下時間表：放學後先完成功課，再溫習半小時，最後才看電視。起初我仍會偷懶，但每當看見手錶上的指針一下一下地走動，我便提醒自己要堅持。\n幾個月後，我的成績慢慢進步，做功課也不再拖拖拉拉。外婆把舊手錶送給我，說：「它教我的，不只是守時，還有責任。」我把手錶戴在腕上，覺得自己好像多了一份力量。\n如今外婆已不再年輕，手錶也走得不夠準了，但每次聽見那微弱的滴答聲，我仍會想起她的話。時間一去不返，我要好好珍惜每一分每一秒。';
+
+var PCACTUS='仙人掌是一種生命力十分頑強的植物。它原產於炎熱乾旱的沙漠，外形橢圓，肉質莖又肥又厚，全身長滿尖刺。這些尖刺其實是它的葉子。\n為甚麼葉子會變成尖刺呢？原來沙漠長年缺雨，植物若能減少水分蒸發，就更容易生存。仙人掌的葉子慢慢進化成硬刺，暴露在空氣中的面積小了，水分便不易流失；它的根系又十分發達，一下雨便大量吸水，把水分儲存在肥厚的莖裏，以備不時之需。\n別以為仙人掌只懂在沙漠裏吃苦。它被移植到世界各地後，依然長得茂盛。炎熱的夏天，其他盆栽都垂頭喪氣，仙人掌卻像勇士一樣挺直身子；寒冷的日子，它也不講究生長的地方，只要有泥土，就會扎根。即使一塊莖折斷掉在地上，過些日子也可能長出新根，這就是「落地生根」的本領。\n仙人掌不但生命力強，還默默為人類服務。它能吸收甲醛等有害物質，淨化空氣，因此成為不少家庭的常客。它很少開出令人憐愛的花朵，也沒有婀娜多姿的身軀，但它那旺盛的生命力和無私的奉獻，實在值得我們敬佩。';
+
+var POLD='每天清晨，我在車站等候校車時，總會看見一位老婆婆推着手推車經過。她頭髮花白，背彎得像一把弓，衣服洗得褪了色，還縫着幾個補丁。手推車上堆滿報紙、汽水罐和紙皮，走起路來發出吱吱的響聲。\n不論炎夏還是寒冬，她都沿着車站旁的斜坡，一步一步把車推上回收場。她走得累了，便停下來，用一條舊手帕抹汗，歇一會兒又繼續上路。有一次，一位路人向她打招呼：「老婆婆，今天的收穫很豐富呢！」她立刻露出笑容，回答說：「對啊，今天運氣真好。」\n一個不用上學的早上，我在快餐店吃過早餐，又遇見她。我走上前說：「老婆婆，我來幫你。」她起初連聲道謝，後來便讓我推着車，一邊走一邊跟我聊天。我這才發現，車輪早已鬆脫，推起來十分吃力。\n她告訴我，丈夫多年前去世，她沒有兒女，只靠拾荒維生，一天大約賺五十元。我問她為甚麼不申請綜援，她說自己四肢仍然健全，希望把援助留給更有需要的人。聽到這裏，我忽然說不出話來。到了回收場，她拿出五元請我喝飲品，我連忙拒絕。她再三向我道謝，然後推着空車慢慢離開。\n後來，我每天在車站看見她，都會主動向她問好。直到有一天，我再也沒有看見她的身影。我不知道她去了哪裏，但她那彎着背、努力生活的樣子，以及那顆願意把好處留給別人的心，我一直記在心裏。';
+
+var PGEO='香港雖然是高樓林立的城市，卻藏着世界級的自然奇觀。這次，我跟隨學校的考察團，來到香港世界地質公園，親眼看看那些在書本上見過的岩石。\n大清早，我們在碼頭集合，先乘船繞着糧船灣洲航行。從船上遠遠望去，排列整齊的六角形岩柱沿着海岸聳立，像一把巨大的梳子，正梳理着大海的波浪。陽光照射在筆直的石柱上，岩石的紋理清晰可見，大家都忍不住讚歎。\n上岸後，我們來到萬宜水庫東壩。這裏的六角柱石崖壁因為地殼移動而被扭曲、摺疊，形成一幅巨大的天然壁畫。導賞員說，火山爆發時，岩漿遇到冷空氣會迅速降溫收縮，冷卻的過程從六邊向內進行，經過長年累月的風化和侵蝕，便形成今日的六角柱。\n我伸手摸摸岩石，表面粗糙而冰涼。導賞員提醒我們，這些岩石經歷了億萬年才形成，一旦被破壞便無法復原。回程時，我回頭再看那片石牆，心裏想：大自然真是一位了不起的藝術家，我們要好好保護它的作品。\n這次考察不但讓我認識了地質知識，也讓我明白，人類與自然應該和諧共處。';
+
+var UNIT_KEYS=['u1','u2','u3','u4','u5','u6','u7','u8','u9'];
+var DATA={
+
+u1:{
+id:'u1',num:'訓練 1',title:'詞語辨析',tag:'近義詞、四字詞、以詞代意',cls:'uc1',
+review:[
+{t:'近義詞三招',d:'①看詞義輕重：例如「失望」比「絕望」輕。②看搭配對象：力量「薄弱」、身體「虛弱」、臉色「憔悴」。③看感情色彩：讚美和批評要分清。'},
+{t:'四字詞語感',d:'把四字詞放回句子讀一讀，看看是否通順。例：令人「振奮」的好消息、等候的人「翹首以待」、評語「不偏不倚」。'},
+{t:'以詞代意',d:'先找出畫線部分的意思，再選最接近的詞語。例：「從高處向遠處看」＝「眺望」；「從上而下遮住」＝「覆蓋」。'}
+],
+questions:[
+MC('聽到這個令人（　）的好消息，大家都忍不住歡呼起來。',['振奮','振作','激昂','激發'],0,'「振奮」指精神振作奮發，常用來形容令人鼓舞的消息。'),
+MC('天還未亮，天安門廣場上等候觀看升旗儀式的人早已（　），盼望國旗出現。',['朝氣蓬勃','朝思暮想','翹首以待','眼明手快'],2,'「翹首以待」指抬起頭殷切盼望，最符合等候升旗的情景。'),
+MC('我站在高樓的天台上（　），只見遠處群山連綿起伏，格外壯觀。',['端詳','眺望','凝望','瀏覽'],1,'「眺望」是從高處向遠處看，正合句意。'),
+MC('老師的評語客觀地指出優點和不足，既沒有刻意稱讚，也沒有過分批評，令人（　）。',['安分守己','各執一詞','貨真價實','不偏不倚'],3,'「不偏不倚」指不偏向任何一方，做事公正。'),
+MC('下了一夜雪，樹上、路上、屋頂上都（　）了厚厚的一層雪。',['覆蓋','掩蓋','籠罩','模糊'],0,'「覆蓋」指從上面蓋住，雪蓋在物件表面最合用。'),
+MC('對於別人的幫助，我們要知道感恩，不能（　）地享受。',['理所當然','悠然自得','心安理得','問心無愧'],0,'「理所當然」指認為事情理應如此，帶有不懂得感恩的意思。'),
+MC('雖然對手進攻能力強，但防守力量（　），我們不是沒有取勝的希望。',['稀薄','薄弱','瘦弱','軟弱'],1,'「薄弱」常形容力量、防守等不足；「瘦弱」形容身體。'),
+MC('這些天媽媽既要照顧我，又要到醫院照顧奶奶，還要上班，顯得有些（　），臉色難看。',['乾瘦','虛弱','憔悴','枯萎'],2,'「憔悴」形容人瘦弱、面色不好，多因勞累或憂愁。'),
+MC('白居易寫的詩（　）易懂，據說連老人家都能看懂。',['直白','膚淺','淺顯','淺薄'],2,'「淺顯」指文字容易明白，是中性偏好的詞。'),
+MC('雖然現在的治安很好，但我們也要時刻保持（　），注意居家安全。',['警惕','警告','警衛','驚醒'],0,'「保持警惕」是固定配搭，指提高警覺。'),
+MC('人們驚喜地發現，這一帶的海底（　）着豐富的能源。',['蘊藏','收藏','埋藏','儲藏'],0,'「蘊藏」指自然資源儲存在地下或水中。'),
+MC('美華和姐姐才認識沒多久，就（　）得像多年的老朋友。',['熟稔','熟悉','熟練','成熟'],0,'「熟稔」指非常熟悉，常用於人與人的關係。'),
+TF('「朝氣蓬勃」和「翹首以待」都是形容人精神飽滿、充滿活力。',false,'「朝氣蓬勃」形容充滿活力；「翹首以待」是殷切盼望，兩者意思不同。'),
+TF('「薄弱」可以用來形容防守力量不足。',true,'「薄弱」可配搭力量、防守、意志等。')
+]},
+
+u2:{
+id:'u2',num:'訓練 2',title:'四字詞・關聯詞・修辭',tag:'關聯詞、明喻暗喻、引用與錯別字',cls:'uc2',
+review:[
+{t:'關聯詞配對',d:'讓步：即使／儘管／固然…也／可是。條件：只要…就、除非…否則。選擇：寧可…也不。因果：因為…所以。轉折：雖然…但是。'},
+{t:'修辭辨析',d:'明喻：有「像、好像、似、如」等詞。暗喻：用「是、成為」直接把甲說成乙。擬人：把事物當人寫。排比：三句或以上結構相似。對偶：兩句字數、結構相對。'},
+{t:'引用句分類',d:'名人名言：有名有姓的人說的話。成語：四字固定詞組。俗語／諺語：民間流傳的話。詩詞：詩句、詞句。'}
+],
+questions:[
+MC('（　）你有多生氣，（　）不能亂砸東西發洩。',['即使……也……','因為……所以……','除非……否則……','寧可……也不……'],0,'讓步關係，用「即使……也……」。'),
+MC('這種橡皮艇很輕，（　）艇翻了，（　）能很快浮起來。',['即使……也……','固然……可是……','如果……就……','儘管……可是……'],0,'假設讓步，用「即使……也……」。'),
+MC('（　）醫護人員盡心盡力救治，（　）仍有人在瘟疫中失去生命。',['儘管……可是……','只要……就……','因為……所以……','寧可……也不……'],0,'轉折關係，用「儘管……可是……」。'),
+MC('成績（　）重要，（　）適當的閒暇也不能忽略。',['固然……可是……','即使……也……','除非……否則……','無論……都……'],0,'先承認前者，再轉折，用「固然……可是……」。'),
+MC('（　）你能把食物吃光，（　）不要貪心拿取過多。',['除非……否則……','即使……也……','固然……可是……','只要……就……'],0,'「除非……否則……」表示唯一條件。'),
+MC('小松鼠（　）挨餓，（　）願意被關在籠子裏。',['寧可……也不……','因為……所以……','無論……都……','如果……就……'],0,'比較兩種選擇，用「寧可……也不……」。'),
+MC('「老師是辛勤的園丁，桃李天下春滿園。」運用了甚麼修辭手法？',['明喻','暗喻','擬人','排比'],1,'用「是」把老師直接說成園丁，沒有「像」，屬暗喻。'),
+MC('「不見了孩子，這位年輕的媽媽急得像熱鍋上的螞蟻。」運用了甚麼修辭手法？',['明喻','暗喻','擬人','誇張'],0,'有「像」字，把媽媽的着急比作熱鍋上的螞蟻，屬明喻。'),
+MC('「但願人長久，千里共嬋娟。」屬於哪一類引用？',['名人名言','成語','俗語','詩詞'],3,'這是蘇軾的詞句，屬詩詞。'),
+MC('「書籍是人類進步的階梯。」是高爾基的話，屬於哪一類引用？',['名人名言','成語','俗語','詩詞'],0,'有名有姓的作家說的話，屬名人名言。'),
+MC('下列哪一個詞語最適合形容「事先已有全面計劃，十分有把握」？',['胸有成竹','手忙腳亂','不知所措','東張西望'],0,'「胸有成竹」比喻做事前已有通盤計劃和把握。'),
+MC('下列哪一個詞語完全正確？',['迫不急待','再接再勵','墨守成規','相形見拙'],2,'正確寫法：迫不及待、再接再厲、墨守成規、相形見絀。'),
+TF('「即使……也……」表示讓步關係。',true,'先讓步承認某情況，再說結果不受影響。'),
+TF('「寧可……也不……」表示在兩個選擇中取前者、捨後者。',true,'這是選擇關係的關聯詞。')
+]},
+
+u3:{
+id:'u3',num:'訓練 3',title:'句子變身',tag:'改寫、擴張、重組、續寫比喻',cls:'uc3',
+review:[
+{t:'改寫四式',d:'感嘆句：加上「多麼…啊！」。反問句：用「難道…嗎？」表達肯定。設問句：自問自答。被字句：把接受動作的事物放在前面，用「被」。'},
+{t:'擴張三問',d:'問三個問題：怎樣的？怎樣地？為甚麼？把答案自然加入句子，不要改變原意。'},
+{t:'重組步驟',d:'①找出主角和動作。②找出時間、地點、修飾語。③留意關聯詞和標點。④排好後讀一次，看看是否通順。'}
+],
+questions:[
+MC('「如果世界沒有戰爭，那不是很好嗎？」改為感嘆句，最恰當的是：',['如果世界沒有戰爭，那多麼好啊！','如果世界沒有戰爭，那好嗎？','如果世界沒有戰爭，那好吧。','世界沒有戰爭。'],0,'感嘆句用「多麼……啊」表達強烈感受。'),
+MC('「妹妹把功課做完了。」改為設問句，最恰當的是：',['妹妹把功課做完了嗎？妹妹把功課做完了。','妹妹把功課做完了嗎？','誰把功課做完？','妹妹不是把功課做完了嗎？'],0,'設問句要自問自答，先問後答。'),
+MC('「我們應該為這件事情負責。」改為反問句，最恰當的是：',['我們難道不應該為這件事情負責嗎？','我們應該為這件事情負責。','誰應該為這件事情負責？','我們不應該為這件事情負責。'],0,'反問句用否定形式表達肯定意思。'),
+MC('把「小明打破了花瓶。」改為被字句，最恰當的是：',['花瓶被小明打破了。','小明被花瓶打破了。','花瓶打破了小明。','小明把花瓶打破了。'],0,'被字句把接受動作的「花瓶」放在前面。'),
+MC('擴張句子：「弟弟在房間裏哭泣。（怎樣地哭泣？為甚麼哭泣？）」最恰當的是：',['因為被哥哥欺負，弟弟在房間裏小聲地哭泣。','弟弟在房間裏。','弟弟哭了。','哥哥在房間裏欺負弟弟。'],0,'加入原因和「小聲地」，句子更具體，原意不變。'),
+MC('擴張句子：「秋日裏，我們在公園裏。（甚麼樣的秋天？在公園做甚麼？）」最恰當的是：',['舒適的秋日裏，我們在公園玩捉迷藏。','秋日裏，我們在公園。','我們在公園玩。','秋天到了。'],0,'加入「舒適的」和活動，令句子完整生動。'),
+MC('續寫明喻：「遠遠望去，山下的小湖，平靜得＿＿。」',['像一面鏡子','像一隻小船','像一片落葉','像一座高山'],0,'湖面平靜，最適合比喻為鏡子。'),
+MC('續寫暗喻：「春風＿＿」',['是溫柔的手，輕輕撫摸着我的臉','像溫柔的手','好像媽媽','吹過來'],0,'暗喻用「是」直接把春風說成溫柔的手。'),
+MC('把「十分／對於／卻／媽媽／慷慨／捐款／節儉的／慈善」排成通順句子，哪一個次序正確？',['節儉的媽媽對於慈善捐款卻十分慷慨。','媽媽節儉的對於十分捐款卻慈善慷慨。','慈善捐款對於節儉的媽媽卻十分慷慨。','十分慷慨的媽媽對於慈善捐款卻節儉。'],0,'正確句子：節儉的媽媽對於慈善捐款卻十分慷慨。'),
+MC('把「成功／天賦／擁有／即使／也必須／努力地／鍛煉／才能」排成通順句子，哪一個次序正確？',['即使擁有天賦，也必須努力地鍛煉才能成功。','天賦即使擁有，也努力地必須鍛煉才能成功。','即使努力地擁有天賦，也必須鍛煉才能成功。','擁有即使天賦，努力地也必須鍛煉才能成功。'],0,'正確句子：即使擁有天賦，也必須努力地鍛煉才能成功。'),
+TF('「請把垃圾扔進垃圾桶吧！」是祈使句。',true,'句子用「請……吧」表示請求或命令，屬祈使句。'),
+TF('「妹妹把功課做完了嗎？」是設問句。',false,'這是一般疑問句，只有問沒有答；設問句必須自問自答。')
+]},
+
+u4:{
+id:'u4',num:'訓練 4',title:'句義・段義・排句',tag:'言外之意、中心句、排句成段',cls:'uc4',
+review:[
+{t:'句意辨析',d:'留意語氣詞和轉折詞，例如「居然」表示意料之外、「可憐」表示同情。答案要選最全面的一項。'},
+{t:'找中心句',d:'中心句常在段首或段尾，概括整段意思。例子多、細節多的句子通常不是中心句。'},
+{t:'排句線索',d:'找時間詞（先、然後、最後）、代詞（他、這）、因果和總分結構。先排事件順序，再檢查首尾呼應。'}
+],
+questions:[
+MC('「小女孩跌跌撞撞地走向垃圾箱，把手上的糖紙扔了進去，小小年紀也知道保持環境清潔。」上面一句主要寫作者：',['喜歡小女孩','認為小女孩做得不夠好','對小女孩的行為表示讚賞','認為小朋友可以不保持環境清潔'],2,'作者用「小小年紀也知道」表示欣賞和讚賞。'),
+MC('「一連十幾天都在下雨，空氣都可以擠出水來了。」上面一句主要寫：',['到處都是水','空氣非常潮濕','最近雨水比較多','作者不喜歡下雨'],1,'「可以擠出水」是誇張說法，強調空氣潮濕。'),
+MC('「一個人的力量很渺小，我們必須團結一致，才能使世界變得更美好。」上面一句主要說明：',['未來會變得更美好','現今社會的人各自為政','個人的力量不足以改變世界','團結是改善社會現況的關鍵'],3,'句子重點在「必須團結一致」，強調團結的重要。'),
+MC('「那些日以繼夜工作的工人，雖然從事最繁重的工作，可是收入微薄，真是可憐極了！」上面一句主要寫作者：',['同情工人','討厭工人','為工人打抱不平','認為工人的生活很悲慘'],0,'「可憐極了」直接表達同情。'),
+MC('「現在愈來愈多孩子有懶惰、嬌氣的毛病……家長們是否應該反思自己教導子女的方法是否正確呢？」上面一段文字主要寫：',['甚麼是「公主病」','現在的孩子很多都患病','很多孩子又懶惰又嬌氣','家長應反思子女懶惰嬌氣的原因'],3,'段末用反問句提出重點：家長應反思教導方法。'),
+MC('「露珠雖然生命很短暫，但它卻是不平凡。它白天在空氣中隱藏，夜晚在黑暗中工作……這是多麼的偉大呀！」上面一段文字主要：',['說明露珠日以繼夜在幹甚麼','說明露珠一生都很忙碌','指出露珠生命非常短暫','感歎露珠生命短暫卻不平凡'],3,'段首和段尾都強調「短暫卻不平凡」。'),
+MC('「自由女神像矗立在美國紐約港，是美國的象徵。它的形象源自羅馬神話中的自由女神，是法國人民送給美國的禮物。」上面一段文字主要：',['說明自由女神像的名稱','描述自由女神像是甚麼樣子','介紹美國自由女神像的概況','指出自由女神像是美國的象徵'],2,'整段介紹名稱、位置、象徵和來歷，屬概況介紹。'),
+MC('「今年『韓』風襲港，韓星、韓劇大受歡迎，連韓國產品也大受歡迎。加上消費較低、美食吸引，韓國漸漸成為港人旅遊的熱門地點。」上面一段文字主要：',['韓國的潮流文化深受歡迎','韓國比其他國家優勝的地方','香港人選擇旅遊地點的準則','韓國是香港人的熱門旅遊地點'],3,'段末總結韓國成為港人旅遊熱點。'),
+MC('把下列句子排成通順的段落，哪一個次序最恰當？A. 流星是美好而又短暫的　B. 瞬間消失得無影無蹤　C. 在夜空中劃出一道優美的弧線　D. 然後筆直地掉到天幕的另一邊　E. 給人留下無限的遐想　F. 一顆流星拖着藍色的長尾巴',['F→C→D→B→A→E','F→C→B→D→A→E','A→F→C→D→B→E','F→D→C→B→A→E'],0,'先寫流星出現（F），再劃弧線（C）、掉下（D）、消失（B），最後總結短暫而美好（A）和遐想（E）。'),
+MC('把下列句子排成通順的段落，哪一個次序最恰當？A. 我們面對失敗時，不應輕易灰心喪志　B. 就有機會邁向成功　C. 總而言之，只要我們抱着積極的態度面對失敗　D. 這一課不但能讓自己發現不足之處，還能促使我們從錯誤中學習　E. 因為失敗是每個人成長過程中的「重要一課」',['A→E→D→C→B','A→D→E→C→B','E→A→D→B→C','A→E→C→D→B'],0,'先說不應灰心（A），解釋原因（E），再說失敗的價值（D），最後總結（C→B）。'),
+TF('「他們默默付出，不求回報的精神值得社會大眾學習」主要讚揚義工無私助人。',true,'句子直接讚美義工不求回報的精神。'),
+TF('排句成段中的 C 句「只要抱着積極的態度面對失敗，就有機會邁向成功」表示「一定會成功」。',false,'「有機會」不等於「一定」，語氣要準確。')
+]},
+
+u5:{
+id:'u5',num:'訓練 5',title:'標點・修辭',tag:'標點符號、修辭、引用',cls:'uc5',
+review:[
+{t:'標點規則',d:'冒號「：」用來引出下文；頓號「、」分隔並列詞語；引號「」標示說話或特別詞語；省略號「……」表示列舉未盡；問號、嘆號按語氣使用。'},
+{t:'修辭辨析',d:'明喻有「像、好像、如」；暗喻用「是、成為」；擬人把物當人；排比是三句以上結構相似；對偶是兩句相對。'},
+{t:'引用類型',d:'詩詞：有出處的詩句、詞句。名人名言：著名人物說的話。成語：四字固定詞組。俗語／諺語：民間流傳、通俗易記的話。'}
+],
+questions:[
+MC('下列哪一句的標點符號完全正確？',['我在房間整理玩具時，發現了許多充滿童年回憶的物品：遙控車、積木、機械人……真令人懷念啊！','我在房間整理玩具時，發現了許多充滿童年回憶的物品，遙控車、積木、機械人……真令人懷念啊！','我在房間整理玩具時，發現了許多充滿童年回憶的物品：遙控車、積木、機械人。真令人懷念啊！','我在房間整理玩具時；發現了許多充滿童年回憶的物品：遙控車、積木、機械人……真令人懷念啊！'],0,'冒號引出並列例子，頓號分隔詞語，省略號表示未列盡，最後用嘆號。'),
+MC('下列哪一句的標點符號完全正確？',['春節到了，各家各戶都在門上貼上「福」字，並準備豐盛的團年飯，象徵一家人團團圓圓，歡聚一堂。','春節到了。各家各戶都在門上貼上「福」字，並準備豐盛的團年飯，象徵一家人團團圓圓，歡聚一堂。','春節到了，各家各戶都在門上貼上「福」字；並準備豐盛的團年飯，象徵一家人團團圓圓，歡聚一堂。','春節到了，各家各戶都在門上貼上「福」字，並準備豐盛的團年飯：象徵一家人團團圓圓，歡聚一堂。'],0,'句子一氣呵成，中間用逗號，最後用句號。'),
+MC('下列哪一句的標點符號完全正確？',['爸爸不禁說道：「用宋代詩人楊萬里的詩句『接天蓮葉無窮碧，映日荷花別樣紅』來形容眼前的美景，真是一點也不為過。」','爸爸不禁說道，「用宋代詩人楊萬里的詩句『接天蓮葉無窮碧，映日荷花別樣紅』來形容眼前的美景，真是一點也不為過。」','爸爸不禁說道：「用宋代詩人楊萬里的詩句『接天蓮葉無窮碧，映日荷花別樣紅』來形容眼前的美景，真是一點也不為過」。','爸爸不禁說道：「用宋代詩人楊萬里的詩句『接天蓮葉無窮碧，映日荷花別樣紅』，來形容眼前的美景，真是一點也不為過」。'],0,'引號內是完整句子，句號放在引號內；句中詩句用單引號。'),
+MC('下列哪一句的標點符號完全正確？',['媽媽問我：「你為甚麼這樣開心？」我笑着說：「因為我今天幫助了別人。」','媽媽問我：「你為甚麼這樣開心？」，我笑着說：「因為我今天幫助了別人」。','媽媽問我「你為甚麼這樣開心？」我笑着說「因為我今天幫助了別人。」','媽媽問我：「你為甚麼這樣開心？」我笑着說，「因為我今天幫助了別人。」'],0,'冒號和引號標示說話，問號、句號放在引號內。'),
+MC('「花園裏的花兒雖然被雨水打得低下了頭，但仍然頑強地挺立着。」運用了甚麼修辭手法？',['擬人','明喻','暗喻','排比'],0,'「低下頭」「頑強地挺立」把花兒當作人來寫，屬擬人。'),
+MC('「這個小鬧鐘就是我學習路上的一盞指路明燈。」運用了甚麼修辭手法？',['明喻','暗喻','擬人','誇張'],1,'用「是」把鬧鐘直接說成指路明燈，屬暗喻。'),
+MC('「太陽是朵燦爛的大紅花。」運用了甚麼修辭手法？',['明喻','暗喻','擬人','排比'],1,'用「是」把太陽說成大紅花，屬暗喻。'),
+MC('「讀書，使人明白事理，使人心胸開闊，使人目光遠大。」運用了甚麼修辭手法？',['明喻','暗喻','擬人','排比'],3,'三句「使人……」結構相同，屬排比。'),
+MC('「但願人長久，千里共嬋娟。」屬於哪一類引用？',['名人名言','成語','俗語','詩詞'],3,'出自蘇軾的詞，屬詩詞。'),
+MC('「失敗乃成功之母。」屬於哪一類引用？',['名人名言','成語','俗語','詩詞'],2,'這是民間流傳、通俗易記的諺語。'),
+TF('「船到橋頭自然直，車到山前必有路。」是對偶句。',true,'兩句字數相同、結構相對，屬對偶。'),
+TF('「春天裏，我們去郊遊；夏天裏，我們去賞荷；秋天裏，我們去放風箏；冬日裏，我們在火爐旁看書……」是排比句。',true,'四句結構相似，屬排比。')
+]},
+
+u6:{
+id:'u6',num:'閱讀 1',title:'記敘文：外婆的舊手錶',tag:'人物、線索、道理',cls:'uc6',
+review:[
+{t:'文章線索',d:'全文圍繞「一隻舊手錶」展開：外婆買錶、作者拖延、外婆教導、作者改變、外婆送錶。手錶既是物件，也是道理的象徵。'},
+{t:'人物描寫',d:'外婆每天清晨起牀、從不遲到、不埋怨，屬行動描寫；她說「時間不會停下來等人」，屬語言描寫，表現她珍惜時間和負責任。'},
+{t:'主旨',d:'文章通過外婆和舊手錶，說明要珍惜時間、做事有責任感；外婆的教導改變了作者做功課拖延的壞習慣。'}
+],
+questions:[
+RMC(PWATCH,'外婆每天清晨五時起牀，主要做甚麼？',['先準備早餐，再到工廠上班','到公園做運動','替作者溫習功課','到市場買手錶'],0,'第二段寫明她先準備早餐，再到工廠上班。'),
+RMC(PWATCH,'第二段「錶帶早已褪色」中的「褪色」是指：',['顏色變淡','變得更鮮豔','變得破爛','沾滿灰塵'],0,'「褪色」指顏色慢慢變淡。'),
+RMC(PWATCH,'作者測驗成績不理想時，外婆的反應是：',['嚴厲責備他','把手錶放在他手心，提醒他珍惜時間','不准他看電視','替他做功課'],1,'外婆沒有責罵，只用手錶和說話教導作者。'),
+RMC(PWATCH,'外婆說「你今天怎樣用時間，明天就會有怎樣的結果」，意思是：',['時間會自動安排一切','善用時間才會有好的結果','明天一定會更好','時間可以用錢買回來'],1,'外婆強調今天的時間運用會影響明天的成果。'),
+RMC(PWATCH,'作者訂下時間表後，起初仍會怎樣？',['偷懶','早起','不再上學','把功課丟掉'],0,'文中說「起初我仍會偷懶」。'),
+RMC(PWATCH,'作者後來有甚麼改變？',['成績進步，做功課不再拖拉','放棄學業','不再理會外婆','把手錶丟掉'],0,'幾個月後成績進步，也不再拖拖拉拉。'),
+RMC(PWATCH,'外婆把舊手錶送給作者，是想他明白：',['守時和責任','金錢的重要','手錶的價錢','如何修理手錶'],0,'外婆說手錶教她的不只是守時，還有責任。'),
+RMC(PWATCH,'本文的記敘線索是：',['一隻舊手錶','一次測驗','一頓早餐','一條時間表'],0,'全文由舊手錶串連起來。'),
+RTF(PWATCH,'外婆年輕時用第一份薪水買了這隻手錶。',true,'第二段寫明手錶是她用第一份薪水買的。'),
+RTF(PWATCH,'作者現在認為舊手錶完全沒有價值。',false,'作者珍惜手錶，並從中記住外婆的話。')
+]},
+
+u7:{
+id:'u7',num:'閱讀 2',title:'說明文：仙人掌',tag:'特點、適應、說明手法',cls:'uc2',
+review:[
+{t:'說明文特點',d:'說明文重準確、有條理，常用分類、舉例、比較、數字等方法，目的是介紹事物或解釋道理。'},
+{t:'仙人掌的適應',d:'葉子退化成硬刺，減少水分蒸發；根系發達，下雨時大量吸水；莖肥厚，儲存水分；折斷的莖可「落地生根」。'},
+{t:'主旨',d:'文章介紹仙人掌在沙漠生存的本領和淨化空氣的用途，讚美它頑強的生命力和無私奉獻。'}
+],
+questions:[
+RMC(PCACTUS,'仙人掌身上的刺其實是甚麼？',['葉子','根','花','果實'],0,'第一段寫明「這些尖刺其實是它的葉子」。'),
+RMC(PCACTUS,'下列哪一項不是仙人掌能在沙漠生存的原因？',['外形是橢圓形','根系十分發達','莖長得又肥又厚','葉子變成硬刺'],0,'外形橢圓只是外觀，不是生存原因。'),
+RMC(PCACTUS,'仙人掌的根在下雨時會：',['大量吸水','停止生長','把水排出','變成硬刺'],0,'第二段寫根會盡量吸收水分，儲存在莖裏。'),
+RMC(PCACTUS,'第三段主要說明：',['仙人掌的生命力比其他植物強','仙人掌不講究生長地方','仙人掌怎樣被移植','仙人掌很少開花'],0,'整段用夏天、冬天和折斷的莖說明其生命力。'),
+RMC(PCACTUS,'文中「落地生根」是指：',['折斷的莖掉在地上也能長出新根','種子隨風飄到遠方','植物被連根拔起','根從泥土露出地面'],0,'文中說一塊莖折斷掉在地上，也可能長出新根。'),
+RMC(PCACTUS,'仙人掌成為人們居室常客的主要原因是：',['能吸收有害物質，淨化空氣','花朵美麗','價錢昂貴','需要大量水分'],0,'第四段寫它吸收甲醛等有害物質，淨化空氣。'),
+RMC(PCACTUS,'「其他盆栽都垂頭喪氣，仙人掌卻像勇士一樣抬起頭」運用了甚麼修辭手法？',['擬人','明喻','排比','對偶'],0,'把盆栽和仙人掌當作人來寫，屬擬人。'),
+RMC(PCACTUS,'本文主要讚美仙人掌：',['頑強的生命力和無私奉獻','花朵鮮豔美麗','外形婀娜多姿','價錢便宜'],0,'末段總結讚美其生命力和奉獻精神。'),
+RMU(PCACTUS,'根據文章，仙人掌有哪些特點？（可選多項）',['根系發達','莖肥厚，能儲水','全身長滿硬刺','經常開出鮮豔花朵'],[0,1,2],'文中說明仙人掌根發達、莖肥厚、長滿硬刺；它很少開花。'),
+RTF(PCACTUS,'仙人掌只可以在沙漠生長，移到其他地方便會枯死。',false,'第三段寫它被移植到世界各地後依然長得茂盛。')
+]},
+
+u8:{
+id:'u8',num:'閱讀 3',title:'記敘文：拾荒的老婆婆',tag:'人物形象、推斷、主旨',cls:'uc4',
+review:[
+{t:'人物形象',d:'老婆婆頭髮花白、背彎、衣服褪色有補丁，屬外貌描寫；她每天推車上斜坡、抹汗再走，屬行動描寫，表現她堅毅勤勞。'},
+{t:'推斷與詞義',d:'「語塞」指一時說不出話。推斷結局要根據文中線索：老婆婆年紀大、工作吃力、有一天不再出現，可推斷她可能生病或去世。'},
+{t:'主旨',d:'文章讚揚老婆婆自力更生、不倚賴別人，並願意把援助留給更有需要的人；作者從她身上學會尊重和關懷。'}
+],
+questions:[
+RMC(POLD,'第一段主要描寫老婆婆的：',['外貌和行動','家庭背景','說話方式','居住環境'],0,'頭髮、背、衣服屬外貌；推車、走路屬行動。'),
+RMC(POLD,'老婆婆每天推車上斜坡，是要：',['到回收場賣回收物','到市場買菜','到公園散步','到車站等車'],0,'文中寫她推着報紙、汽水罐等到回收場。'),
+RMC(POLD,'作者主動幫老婆婆推車後，發現：',['車輪鬆脫，推起來十分吃力','車上全是金銀珠寶','老婆婆不喜歡說話','老婆婆走得太快'],0,'第三段寫輪子鬆脫，推起來十分吃力。'),
+RMC(POLD,'老婆婆一天大約賺多少錢？',['五十元','五百元','五元','一百元'],0,'她說一天大約賺五十元。'),
+RMC(POLD,'老婆婆不申請綜援的原因是：',['四肢健全，希望把援助留給更有需要的人','不知道如何申請','已經有足夠金錢','不喜歡排隊'],0,'第四段寫明她的想法，表現無私。'),
+RMC(POLD,'作者「頓時語塞」是因為：',['被老婆婆的無私感動，一時說不出話','忘記了要說的話','喉嚨不舒服','生老婆婆的氣'],0,'「語塞」在這裏表示感動得說不出話。'),
+RMC(POLD,'第五段主要記述：',['作者與老婆婆的相處和後來的思念','回收場的價錢','老婆婆的家人','車站的環境'],0,'先寫每天問好，再寫她不再出現和作者的思念。'),
+RMC(POLD,'根據本文線索，作者推斷老婆婆最後可能：',['因病去世或不再出現','搬到豪宅','中了彩票','回到鄉下結婚'],0,'她年紀大、工作吃力，有一天不再出現，合理推斷她可能離世。'),
+RTF(POLD,'作者接受了老婆婆的五元作為答謝。',false,'老婆婆拿出五元請作者喝飲品，作者連忙拒絕。'),
+RTF(POLD,'本文讚揚老婆婆自力更生、無私助人。',true,'她靠拾荒維生，並希望把綜援留給更有需要的人。')
+]},
+
+u9:{
+id:'u9',num:'閱讀 4',title:'遊記：地質公園',tag:'遠觀近觀、科學說明、保育',cls:'uc6',
+review:[
+{t:'遊記特點',d:'遊記按時間和地點順序記敘，常加入描寫和感受。本文先乘船遠觀，再上岸近觀，最後寫保育體會。'},
+{t:'遠觀與近觀',d:'遠觀：六角柱懸崖像巨型梳子，梳理大海波浪。近觀：萬宜水庫東壩石壁被扭曲摺疊，像天然壁畫，岩石紋理分明。'},
+{t:'科學說明',d:'火山爆發時岩漿遇冷收縮，冷卻從六邊向內進行，再經長年風化和侵蝕，形成六角柱；岩石形成需億萬年，破壞後無法復原。'}
+],
+questions:[
+RMC(PGEO,'考察團首先乘船觀賞哪裏的岩石？',['糧船灣洲六角柱石岩岸','萬宜水庫東壩','太平山山頂','大埔海濱'],0,'第二段寫先乘船繞着糧船灣洲航行，觀賞六角形岩柱。'),
+RMC(PGEO,'遠看六角柱懸崖，作者把它比喻為：',['巨型密齒梳子','一把雨傘','一幅圖畫','一座城堡'],0,'文中寫「像一把巨大的梳子，正梳理着大海的波浪」。'),
+RMC(PGEO,'石英二長岩被稱為「菠蘿包」的原因是：',['表面龜裂，外貌像菠蘿包','顏色金黃','味道香甜','形狀像圓球'],0,'原文寫岩石表面龜裂，像茶餐廳的菠蘿包。'),
+RMC(PGEO,'文中「真身」是指：',['岩石真實的面貌','岩石的價錢','岩石的標本','岩石的照片'],0,'「一睹真身」指親眼看到岩石真實的樣子。'),
+RMC(PGEO,'萬宜水庫東壩的石柱形成甚麼景觀？',['被扭曲摺疊的天然壁畫','一片金黃沙灘','一座燈塔','一個火山洞'],0,'原文寫石柱因地殼移動被扭曲摺疊，形成天然壁畫。'),
+RMC(PGEO,'六角柱是怎樣形成的？',['岩漿遇冷收縮，從六邊向內冷卻，再經風化和侵蝕','河水沖刷而成','人工切割而成','樹根生長而成'],0,'導賞員解釋火山岩漿冷卻收縮，再經長年風化和侵蝕。'),
+RMC(PGEO,'導賞員提醒我們甚麼？',['岩石形成需億萬年，破壞後無法復原','岩石可以隨意帶走','岩石很快會消失','岩石沒有價值'],0,'導賞員提醒要保護這些經歷億萬年才形成的岩石。'),
+RMC(PGEO,'本文屬於哪一種文體？',['遊記','說明書','新聞報道','日記'],0,'文章記述一次考察的行程、所見和感受，屬遊記。'),
+RTF(PGEO,'作者認為人類與自然應該和諧共處。',true,'末段寫「人類與自然應該和諧共處」。'),
+RTF(PGEO,'近觀描寫的對象是糧船灣洲的六角柱岩岸。',false,'近觀的是萬宜水庫東壩六角柱石崖壁；糧船灣洲是遠觀。')
+]},
+
+quiz:{
+id:'quiz',num:'終極挑戰',title:'綜合小測驗',tag:'隨機抽 20 題，考驗真功夫',cls:'ucm',
+review:[
+{t:'綜合挑戰',d:'題目會從全部單元隨機抽出，包括詞語、句子、標點和閱讀理解。'},
+{t:'答題策略',d:'先看清題目問甚麼，再看選項。閱讀題要回到文章找線索，不要只憑記憶。'},
+{t:'錯題再練',d:'模擬卷完成後可以按「練錯題」，把答錯的題目再做一次。'}
+],
+questions:[]
+}
+
+};
+
+var PAPER_KEYS=['A','S'];
+var PAPERS={};
+
+var PSTAGE='還記得四年級那年，我第一次參加校際朗誦比賽。比賽前一晚，我緊張得睡不着，腦海裏不斷浮現自己忘詞、呆站在台上的畫面。\n比賽當天，禮堂裏坐滿了觀眾。我坐在參賽者席上，雙手冰冷，心臟跳得像要從胸口蹦出來。聽見司儀叫我的名字，我的雙腿像灌了鉛一樣，好不容易才走到台中央。\n燈光照在臉上，我望着台下黑壓壓的人影，喉嚨忽然像被塞住，一個字也說不出來。那一刻，我真想轉身逃走。就在這時，我看見觀眾席上的媽媽向我輕輕點頭，嘴唇無聲地說：「你可以的。」我深吸一口氣，想起老師的話：把台下的人當作一棵棵樹。\n我慢慢開口，聲音起初有點顫抖，後來愈來愈穩定。當我唸完最後一句，全場響起熱烈的掌聲。我鞠了一個躬，眼眶竟然有點濕潤。\n雖然最後我只得到優異獎，但那次經歷讓我明白：勇氣不是不害怕，而是害怕時仍願意踏出第一步。從此，我不再輕易被緊張打敗。';
+
+var PRAIN='午後，原本晴朗的天空忽然烏雲密布，像一塊灰色的布幔慢慢拉開。不久，一陣涼風吹過，樹葉發出沙沙的聲音，彷彿在提醒人們：暴雨要來了。\n上課時，窗外開始飄下細雨。雨點起初只是零零星星地落下，輕輕敲打玻璃窗，發出清脆的聲音。漸漸地，雨愈下愈大，千萬條銀線從天空傾瀉而下，天地間頓時變得朦朧，遠處的高樓像披上了一層薄紗。\n下課鐘聲響起，同學們紛紛跑到走廊看雨。有人伸手接住雨點，感受那陣清涼；有人靜靜欣賞雨景。操場空無一人，雨水落在積水上，濺起一朵朵晶瑩的水花。\n雨中的校園別有一番景色。大樹在風中輕輕搖曳，翠綠的葉子被雨水沖洗得更加鮮亮，像一塊塊閃閃發光的翡翠。花圃裏的花兒雖然被打得低下了頭，卻仍頑強地挺立着。濕潤的泥土散發出陣陣清香，混着青草的味道，令人心曠神怡。\n大約半小時後，雨勢逐漸減弱。烏雲慢慢散去，一縷陽光穿過雲層灑向大地。樹葉上掛滿水珠，在陽光下閃閃發亮。天空出現了一道彩虹，引來同學們陣陣歡呼。\n看着眼前的景色，我不禁讚歎大自然的奇妙。這場突如其來的大雨雖然打亂了活動安排，卻讓我看到校園不一樣的美。';
+
+var PSHOP='陽光體育用品店　開業十周年大優惠\n本店開業十年，一直為顧客提供款式時尚、品質優良的運動用品。為答謝顧客支持，現推出多項優惠：\n運動鞋：買兩對減$100\n上衣：每件減$50\n褲子：每條減$80\n球類用品：每件七折\n贈品方面，購物滿$500可獲$50電子禮券一張，滿$1000可獲兩張，如此類推。購物滿$400並以電子方式付款，可獲精美旅行袋一個。結帳時出示會員卡，可獲運動毛巾一條。\n本店亦設有福袋：$200大福袋（內含價值超過$450貨品）、$100小福袋（內含價值超過$250貨品），每款限售100個。\n條款細則：減價貨品、福袋及贈品出門，恕不退換；贈品數量有限，送完即止。\n總店：香港太平廣場3樓306室　電話：26666666\n分店：九龍中華廣場1樓117室　電郵：sunnystore@tmail.com';
+
+PAPERS.A={
+id:'paperA',code:'A',cls:'pa',
+title:'第一段考題型重溫卷',
+tag:'第一段考題型',
+sub:'詞語運用 · 句子加工 · 標點 · 閱讀理解｜100分 · 12節',
+total:100,
+note:'本卷按第一段考的題型重新編排成點選版，方便孩子熟悉考試模式。部分題目和文章經改寫，並非原卷全文；做完後可再挑戰第二段考預測卷。',
+sections:[
+
+{type:'wordbank',label:'一',title:'供詞填充',per:2,
+intro:'選出適當的詞語填在橫線上，每個詞語只可用一次。',
+bank:['一本正經','泄氣','措施','參差不齊','察覺','窮困不堪','瑰麗','展開','振奮','翹首以待'],
+items:[
+{q:'老師在講台上____地講解考試重點，同學們都專心聆聽。',ans:'一本正經'},
+{q:'不要遇到一點挫折就____，要相信自己有能力克服困難。',ans:'泄氣'},
+{q:'為了保障學生的安全，學校全面提升了校園的保安____。',ans:'措施'},
+{q:'花園裏的花草因為缺乏定期修剪，長得高高低低、____，看起來有點凌亂。',ans:'參差不齊'},
+{q:'爸爸全神貫注地工作，沒有____外面下起傾盆大雨。',ans:'察覺'},
+{q:'經濟不景氣，叔叔失業後沒有收入，現在陷入____的絕境。',ans:'窮困不堪'}
+]},
+
+{type:'mc',label:'二',title:'不供詞填充',per:2,
+items:[
+{q:'他想節省金錢而自行修理電器，沒想到反而____，造成更大的損壞。',opts:['弄巧成拙','畫蛇添足','多此一舉','自討苦吃'],ans:0,explain:'「弄巧成拙」指本想做好，結果反而弄壞，最符合句意。'},
+{q:'大家常說「預防勝於____」，平日養成好習慣，比生病去看醫生更重要。',opts:['治療','治理','救助','急救'],ans:0,explain:'「預防勝於治療」是固定說法。'},
+{q:'農民使用最新的防治法，有效地____了田裏的害蟲，保護農作物。',opts:['殲滅','保衛','觀察','灌溉'],ans:0,explain:'「殲滅」指徹底消滅，與害蟲配搭。'},
+{q:'每年暑假都是旅遊業的____期，世界各地的遊客紛紛到香港旅遊。',opts:['高峰','高山','高漲','高度'],ans:0,explain:'「高峰期」指最繁忙、最旺盛的時期。'},
+{q:'弟弟看過驚慄電影後禁不住____，腦海中不斷湧現各種荒謬離奇的場景。',opts:['胡思亂想','千方百計','一心一意','目不轉睛'],ans:0,explain:'「胡思亂想」指沒有根據地亂想，符合情境。'}
+]},
+
+{type:'mc',label:'三',title:'詞義辨析',per:2,
+items:[
+{q:'聽到這個令人（　）的好消息，大家都忍不住歡呼起來。',opts:['振奮','振作','激昂','激發'],ans:0,explain:'「振奮」形容精神振作奮發，可形容令人鼓舞的消息。'},
+{q:'天還未亮，天安門廣場上等候觀看升旗儀式的人早已（　），盼望國旗出現。',opts:['朝氣蓬勃','朝思暮想','翹首以待','眼明手快'],ans:2,explain:'「翹首以待」指抬起頭殷切盼望。'}
+]},
+
+{type:'mc',label:'四',title:'以詞代義',per:2,
+items:[
+{q:'我站在高樓的天台上從高處向遠處看，只見群山連綿起伏。畫線部分可換成：',opts:['端詳','眺望','凝望','瀏覽'],ans:1,explain:'「眺望」指從高處向遠處看。'},
+{q:'老師的評語客觀地指出優點和不足，既沒有刻意稱讚，也沒有過分批評。畫線部分可換成：',opts:['安分守己','各執一詞','貨真價實','不偏不倚'],ans:3,explain:'「不偏不倚」指公正、不偏向任何一方。'}
+]},
+
+{type:'mc',label:'五',title:'改寫與擴張句子',per:2,
+items:[
+{q:'「如果世界沒有戰爭，那不是很好嗎？」改為感嘆句，最恰當的是：',opts:['如果世界沒有戰爭，那多麼好啊！','如果世界沒有戰爭，那好嗎？','如果世界沒有戰爭，那好吧。','世界沒有戰爭。'],ans:0,explain:'感嘆句用「多麼……啊」表達強烈感受。'},
+{q:'「我們應該為這件事情負責。」改為反問句，最恰當的是：',opts:['我們難道不應該為這件事情負責嗎？','我們應該為這件事情負責。','誰應該為這件事情負責？','我們不應該為這件事情負責。'],ans:0,explain:'反問句用否定形式表達肯定意思。'},
+{q:'擴張句子：「弟弟在房間裏哭泣。（怎樣地哭泣？為甚麼哭泣？）」最恰當的是：',opts:['因為被哥哥欺負，弟弟在房間裏小聲地哭泣。','弟弟在房間裏。','弟弟哭了。','哥哥在房間裏欺負弟弟。'],ans:0,explain:'加入原因和「小聲地」，句子更具體，原意不變。'},
+{q:'擴張句子：「秋日裏，我們在公園裏。（甚麼樣的秋天？在公園做甚麼？）」最恰當的是：',opts:['舒適的秋日裏，我們在公園玩捉迷藏。','秋日裏，我們在公園。','我們在公園玩。','秋天到了。'],ans:0,explain:'加入「舒適的」和活動，令句子完整生動。'},
+{q:'續寫明喻：「遠遠望去，山下的小湖，平靜得＿＿。」',opts:['像一面鏡子','像一隻小船','像一片落葉','像一座高山'],ans:0,explain:'湖面平靜，最適合比喻為鏡子。'}
+]},
+
+{type:'sentence',label:'六',title:'重組句子',per:2,
+intro:'把下面的詞語排成意思通順的句子。',
+items:[
+{words:['冠軍','你','今年','誰是','猜猜','的','校際','比賽','朗誦','？'],answers:[[1,4,3,2,7,8,6,5,0,9]],explain:'正確句子：你猜猜誰是今年校際朗誦比賽的冠軍？'},
+{words:['成功','天賦，','擁有','即使','也必須','努力地','鍛煉','才能'],answers:[[3,2,1,4,5,6,7,0]],explain:'正確句子：即使擁有天賦，也必須努力地鍛煉才能成功。'}
+]},
+
+{type:'mc',label:'七',title:'句義與段義',per:2,
+items:[
+{q:'「小女兒跌跌撞撞地走向垃圾箱，把糖紙扔了進去，小小年紀也知道保持環境清潔。」主要寫作者：',opts:['喜歡小女孩','認為小女孩做得不夠好','對小女孩的行為表示讚賞','認為小朋友可以不保持清潔'],ans:2,explain:'「小小年紀也知道」表示欣賞和讚賞。'},
+{q:'「一連十幾天都在下雨，空氣都可以擠出水來了。」主要寫：',opts:['到處都是水','空氣非常潮濕','最近雨水比較多','作者不喜歡下雨'],ans:1,explain:'「可以擠出水」誇張地強調空氣潮濕。'},
+{q:'「現在愈來愈多孩子有懶惰、嬌氣的毛病……家長們是否應該反思自己教導子女的方法是否正確呢？」主要寫：',opts:['甚麼是「公主病」','現在的孩子很多都患病','很多孩子又懶惰又嬌氣','家長應反思子女懶惰嬌氣的原因'],ans:3,explain:'段末反問句提出重點：家長應反思教導方法。'},
+{q:'「抗生素能有效抑制細菌……然而，有些醫生為了牟利濫用抗生素，使細菌產生抗藥性，最終變成超級細菌。」主要說明：',opts:['濫用抗生素危害極大','人類應停止使用抗生素','抗生素只有好處','超級細菌不會致病'],ans:0,explain:'轉折後的重點是濫用抗生素的嚴重後果。'}
+]},
+
+{type:'order',label:'八',title:'排句成段',marks:4,
+intro:'把下列句子排列成意思通順的段落，點選句子依先後次序排列。',
+items:['我們面對失敗時，不應輕易灰心喪志','就有機會邁向成功','總而言之，只要我們抱着積極的態度面對失敗','這一課不但能讓自己發現不足之處，還能促使我們從錯誤中學習','因為失敗是每個人成長過程中的「重要一課」'],
+answer:[0,4,3,2,1]},
+
+{type:'punctuation',label:'九',title:'標點符號',per:1,
+intro:'在段落中適當的位置填上標點符號。',
+items:[
+{text:'我在房間整理玩具時，發現了許多充滿童年回憶的物品{0}遙控車{1}積木{2}機械人{3}真令人懷念啊{4}',answer:{'0':'：','1':'、','2':'、','3':'……','4':'！'}},
+{text:'春節到了{0}各家各戶都在門上貼上「福」字{1}並準備豐盛的團年飯{2}象徵一家人團團圓圓{3}歡聚一堂{4}',answer:{'0':'，','1':'，','2':'，','3':'，','4':'。'}}
+]},
+
+{type:'mc',label:'十',title:'閱讀理解（一）記敘文',per:2,passage:PSTAGE,
+items:[
+{q:'作者第一次參加朗誦比賽前，為甚麼睡不着？',opts:['怕忘記歌詞','怕忘詞，擔心自己呆站在台上','怕媽媽責罵','怕觀眾嘲笑'],ans:1,explain:'第一段寫她不斷浮現忘詞、呆站的畫面。'},
+{q:'第二段「雙腿像灌了鉛」形容作者：',opts:['雙腿受傷','雙腿沉重，緊張得難以走動','跑得很快','站得太久'],ans:1,explain:'鉛很重，比喻雙腿因緊張而沉重。'},
+{q:'作者在台上想轉身逃走時，是甚麼令她改變主意？',opts:['觀眾鼓掌','老師責備','媽媽點頭鼓勵，無聲說「你可以的」','司儀催促'],ans:2,explain:'第三段寫她看見媽媽點頭鼓勵。'},
+{q:'老師教作者把台下的人當作一棵棵樹，作用是：',opts:['令她覺得觀眾很可笑','幫助她減輕緊張','令她忘記台詞','讓她看不清觀眾'],ans:1,explain:'把觀眾想像成樹，可以減輕面對人群的緊張。'},
+{q:'第四段主要寫：',opts:['比賽前的準備','上台前的緊張','作者慢慢開口並完成朗誦','頒獎的情況'],ans:2,explain:'第四段由聲音顫抖寫到穩定，最後完成朗誦。'},
+{q:'本文主旨是：',opts:['朗誦比賽很難','只有得獎才算成功','勇敢面對恐懼，踏出第一步','媽媽比老師重要'],ans:2,explain:'末段點明「勇氣不是不害怕，而是害怕時仍願意踏出第一步」。'}
+]},
+
+{type:'mc',label:'十一',title:'閱讀理解（二）描寫文',per:2,passage:PRAIN,
+items:[
+{q:'「千萬條銀線從天空傾瀉而下」描寫的是：',opts:['陽光','雨勢很大','閃電','雲層'],ans:1,explain:'銀線比喻雨點，傾瀉而下寫雨勢之大。'},
+{q:'文中哪一句運用了擬人？',opts:['天空出現一道彩虹','花兒被打得低下了頭，卻仍頑強地挺立着','操場空無一人','樹葉發出沙沙聲'],ans:1,explain:'「低下頭」「頑強地挺立」把花兒當人寫。'},
+{q:'雨中的校園景色不包括：',opts:['樹葉被洗得鮮亮','花兒頑強挺立','泥土散發清香','大樹被風吹倒'],ans:3,explain:'文中沒有寫大樹被吹倒。'},
+{q:'作者對這場雨的態度是：',opts:['討厭','害怕','欣賞，並讚歎大自然奇妙','抱怨'],ans:2,explain:'末段寫作者讚歎大自然奇妙，看到校園不一樣的美。'},
+{q:'文章中雨勢的變化是：',opts:['由大變小再變大','由小雨變大雨，再逐漸減弱','一直下大雨','一直下毛毛雨'],ans:1,explain:'先是零星細雨，再愈下愈大，半小時後逐漸減弱。'},
+{q:'本文主要目的是：',opts:['提醒大家帶傘','說明雨天活動安排','描寫雨景，抒發對大自然的喜愛','介紹校園植物'],ans:2,explain:'文章以描寫雨景為主，最後抒發感受。'}
+]},
+
+{type:'mc',label:'十二',title:'閱讀理解（三）實用文',per:2,passage:PSHOP,
+items:[
+{q:'本文的寫作目的是：',opts:['宣傳總店','推廣開業十周年購物優惠','介紹電子付款','招募會員'],ans:1,explain:'海報主要宣傳十周年優惠和贈品。'},
+{q:'優惠期間，哪一種貨品未能取得折扣？',opts:['籃球','褲子','運動鞋','運動飲品'],ans:3,explain:'海報只列出運動鞋、上衣、褲子和球類用品。'},
+{q:'關於福袋的描述，哪一項正確？',opts:['買大福袋送小福袋','福袋不限數量','小福袋內含價值超過$250貨品','福袋可隨時退換'],ans:2,explain:'海報寫明小福袋價值超過$250，每款限售100個，出門恕不退換。'},
+{q:'哪一種消費方式可獲運動毛巾？',opts:['出示會員卡','購物滿$400','以電子方式付款','同時購買兩個福袋'],ans:0,explain:'海報寫「出示會員卡，可獲運動毛巾一條」。'},
+{q:'在店內購物滿$____，可獲三張$50電子禮券。',opts:['$500','$1000','$1500','$2000'],ans:2,explain:'滿$500得一張，滿$1000得兩張，滿$1500得三張。'}
+]}
+
+]};
+
+var PFLAG='星期六早上，天還未亮透，我和媽媽已經站在地鐵站出口。那天是我第一次參加賣旗籌款，手上拿着一疊貼紙和一個錢箱，心裏既興奮又緊張。\n起初，我站在路邊，不敢開口。路人匆匆走過，沒有人停下來。我低下頭，覺得自己像一根木頭。媽媽拍拍我的肩，說：「不用怕，先向別人微笑，再簡單說明用途，就好。」\n我深吸一口氣，向一位迎面而來的伯伯說：「伯伯，早晨！我們今天為兒童醫院籌款，請問可以買一支旗嗎？」伯伯停下腳步，笑着把硬幣放進錢箱。我連忙道謝，心裏像有一朵小花盛開。\n有了第一次的成功，我漸漸大膽起來。有人拒絕我，我便說一聲「不要緊，謝謝」；有人趕時間，我便不去打擾。兩個小時後，錢箱變得沉甸甸的，我和媽媽都笑了。\n回家的路上，媽媽問我累不累。我說有點累，但很開心。原來，只要鼓起勇氣踏出第一步，再微小的力量也能幫助別人。這次賣旗的經歷，我會記得很久很久。';
+
+var PSLEEP='睡眠是人體不可缺少的休息。人的一生大約有三分之一的時間在睡眠中度過。睡眠不足，不但會令人精神不振，還會影響記憶力和身體健康。\n為甚麼睡眠如此重要？當我們睡覺時，大腦會整理白天學到的知識，把它們儲存起來；身體也會趁機修復受損的細胞，增強抵抗力。研究顯示，長期睡眠不足的兒童，較容易生病，上課時也較難集中精神。\n要睡得香甜，良好的生活習慣十分重要。首先，每天應在固定的時間上牀和起牀，讓身體建立規律。其次，睡前一小時應避免使用手機和平板電腦，因為屏幕發出的光線會影響睡眠。此外，睡前不宜吃得太飽，也不宜做劇烈運動。\n有人以為假日補睡可以彌補平日的不足，其實效果有限。與其週末睡得天昏地暗，不如每天保持充足而規律的睡眠。\n睡眠就像手機的充電時間，看似甚麼也沒做，卻是第二天活力的來源。從今天起，讓我們好好安排作息，做一個精神飽滿的孩子。';
+
+var PSUMMER='青苗社區中心　暑期活動報名須知\n報名日期：6月1日至6月15日\n報名方法：可於中心地下接待處索取表格，或在本中心網站下載。填妥後連同費用交回接待處。\n活動一：小小科學家\n日期：7月8日至7月26日（逢星期二、四）\n時間：上午10時至11時30分\n對象：小四至小六學生\n費用：$320（會員$280）\n內容：動手做實驗，認識空氣、水和簡單機械。\n活動二：繪本創作班\n日期：7月9日至8月27日（逢星期三）\n時間：下午2時至3時30分\n對象：小三至小五學生\n費用：$360（會員$300）\n內容：閱讀繪本，學習構思故事和製作小書。\n活動三：社區小義工\n日期：7月12日（星期六）\n時間：上午9時至中午12時\n對象：小五至中一學生\n費用：全免\n內容：探訪獨居長者，送上親手製作的小禮物。\n備註：名額有限，先到先得。活動一及二請自備水樽及文具；活動三請穿着輕便服裝。如缺席超過兩次，本中心有權取消其餘課堂的資格。\n查詢：2345 6789（陳姑娘）';
+
+PAPERS.S={
+id:'paperS',code:'S',cls:'pb',
+title:'第二段考預測模擬卷',
+tag:'第二段考預測',
+sub:'詞語運用 · 句子加工 · 標點 · 閱讀理解｜100分 · 12節',
+total:100,
+note:'本卷按第一段考的題型編排，作為第二段考預測練習。學校尚未公布第二段考課文，因此內容以語文能力和閱讀策略為主；確認課文後可再補充單元。',
+sections:[
+
+{type:'wordbank',label:'一',title:'供詞填充',per:2,
+intro:'選出適當的詞語填在橫線上，每個詞語只可用一次。',
+bank:['堅持','疲憊','珍惜','鼓勵','耐心','規律','雜亂無章','自言自語','鍥而不捨','無微不至'],
+items:[
+{q:'祖母年紀大了，走路不一會兒便感到____。',ans:'疲憊'},
+{q:'老師____地教導我們，從不因為我們犯錯而發脾氣。',ans:'耐心'},
+{q:'只要____下去，總有一天會看見成果。',ans:'堅持'},
+{q:'我們要好好____與家人相處的時間。',ans:'珍惜'},
+{q:'媽媽____地照顧生病的我，整夜沒有合眼。',ans:'無微不至'},
+{q:'他的書桌總是____，要找一本書也得花半天。',ans:'雜亂無章'}
+]},
+
+{type:'mc',label:'二',title:'不供詞填充',per:2,
+items:[
+{q:'這場大雨來得十分____，我們都被淋濕了。',opts:['突然','果然','竟然','依然'],ans:0,explain:'「突然」指事情發生得很快、出乎意料。'},
+{q:'班長把同學的意見____起來，然後向老師報告。',opts:['綜合','集合','組合','總合'],ans:0,explain:'「綜合」指把各方意見歸納合併。'},
+{q:'爸爸工作時十分____，連電話響了也沒聽見。',opts:['專心致志','心不在焉','手忙腳亂','東張西望'],ans:0,explain:'「專心致志」指一心一意、精神集中。'},
+{q:'這幅畫的顏色配搭____，令人一看再看。',opts:['鮮艷奪目','琳瑯滿目','眼花繚亂','五光十色'],ans:0,explain:'「鮮艷奪目」形容色彩鮮明、引人注目。'},
+{q:'面對困難，我們不應____，應想辦法解決。',opts:['退縮','讓步','後退','休息'],ans:0,explain:'「退縮」指遇到困難就放棄、不敢前進。'}
+]},
+
+{type:'mc',label:'三',title:'詞義辨析',per:2,
+items:[
+{q:'聽到老師宣布週末去郊遊的消息，教室裏一下子（　）起來。',opts:['沸騰','奔騰','喧嘩','吵鬧'],ans:0,explain:'「沸騰」可比喻情緒高漲、場面熱鬧。'},
+{q:'那些已發展國家喜歡把工廠建在發展中國家，因為勞動力價格相對（　）。',opts:['昂貴','低級','低廉','廉價'],ans:2,explain:'「低廉」形容價格低，與「勞動力價格」配搭。'}
+]},
+
+{type:'mc',label:'四',title:'以詞代義',per:2,
+items:[
+{q:'媽媽帶我去巴黎和倫敦旅行，讓我開闊視野，增長見識。畫線部分可換成：',opts:['見多識廣','大開眼界','博學多才','博覽群書'],ans:1,explain:'「大開眼界」指看到新事物而增長見識。'},
+{q:'對於別人的幫助，我們要知道感恩，不能心安理得地享受。畫線部分可換成：',opts:['理所當然','悠然自得','問心無愧','若無其事'],ans:0,explain:'「理所當然」指認為事情理應如此，帶有不懂得感恩的意思。'}
+]},
+
+{type:'mc',label:'五',title:'改寫與擴張句子',per:2,
+items:[
+{q:'「這本書很有趣。」改為感嘆句，最恰當的是：',opts:['這本書真有趣啊！','這本書有趣嗎？','這本書很有趣。','這本書不有趣。'],ans:0,explain:'感嘆句用「真……啊」表達強烈感受。'},
+{q:'「我們不應該浪費食物。」改為反問句，最恰當的是：',opts:['我們難道應該浪費食物嗎？','我們不應該浪費食物。','誰浪費食物？','我們應該珍惜食物。'],ans:0,explain:'反問句用肯定形式表達否定意思。'},
+{q:'擴張句子：「小鳥在樹上唱歌。（怎樣地唱？）」最恰當的是：',opts:['小鳥在樹上輕快地唱歌。','小鳥在樹上。','小鳥唱歌。','樹上有小鳥。'],ans:0,explain:'加入「輕快地」令動作更具體。'},
+{q:'擴張句子：「冬天來了。（怎樣的冬天？）」最恰當的是：',opts:['寒冷的冬天悄悄地來了。','冬天。','冬天來了。','寒冷的。'],ans:0,explain:'加入「寒冷的」「悄悄地」令句子更生動。'},
+{q:'續寫暗喻：「春風＿＿」',opts:['是溫柔的手，輕輕撫摸着我的臉','像溫柔的手','好像媽媽','吹過來'],ans:0,explain:'暗喻用「是」直接把春風說成溫柔的手。'}
+]},
+
+{type:'sentence',label:'六',title:'重組句子',per:2,
+intro:'把下面的詞語排成意思通順的句子。',
+items:[
+{words:['圖書館','安靜地','同學們','在','看書','都'],answers:[[2,5,3,0,1,4]],explain:'正確句子：同學們都在圖書館安靜地看書。'},
+{words:['只要','就','努力','一定','堅持','會','有','收穫'],answers:[[0,4,2,1,3,5,6,7]],explain:'正確句子：只要堅持努力就一定會有收穫。'}
+]},
+
+{type:'mc',label:'七',title:'句義與段義',per:2,
+items:[
+{q:'「妹妹把自己的糖果分給鄰居的小孩，自己只剩下一顆。」主要寫作者：',opts:['對妹妹的行為表示讚賞','覺得妹妹很傻','不喜歡妹妹','認為妹妹做得不夠好'],ans:0,explain:'句子通過行動表現妹妹樂於分享，作者帶讚賞語氣。'},
+{q:'「一連下了幾天雨，牆壁都冒出水珠了。」主要寫：',opts:['牆壁壞了','天氣非常潮濕','雨水很多','作者喜歡下雨'],ans:1,explain:'牆壁冒水珠是因為空氣潮濕。'},
+{q:'「很多學生做功課時開着手機，結果花了三小時，卻只完成一半。」主要寫：',opts:['功課太難','學生不喜歡學習','分心會令做功課效率下降','手機很好玩'],ans:2,explain:'句子重點是分心導致效率低。'},
+{q:'「白米的營養素含量不算高，但食用量大，是補充營養的基礎食物。」主要寫：',opts:['白米沒有營養','人們吃太多白米','白米是補充營養的基礎食物','米粥比白米好'],ans:2,explain:'句子重點在「基礎食物」的作用。'}
+]},
+
+{type:'order',label:'八',title:'排句成段',marks:4,
+intro:'把下列句子排列成意思通順的段落。',
+items:['他笑着點點頭，繼續工作','我看見一位清潔工人正在掃落葉','清早，媽媽帶我到公園跑步','我走上前對他說了一聲「謝謝」','他掃得滿頭大汗，卻仍然面帶笑容'],
+answer:[2,1,4,3,0]},
+
+{type:'punctuation',label:'九',title:'標點符號',per:1,
+intro:'在段落中適當的位置填上標點符號。',
+items:[
+{text:'媽媽問我{0}「你為甚麼這樣開心{1}」我笑着說{2}「因為我今天賣旗籌款，幫助了生病的小朋友{3}」媽媽摸摸我的頭說{4}「你真棒{5}」',answer:{'0':'：','1':'？','2':'：','3':'。','4':'：','5':'！'}},
+{text:'下星期日{0}學校舉行運動會{1}同學們都積極練習{2}希望為班爭光{3}',answer:{'0':'，','1':'，','2':'，','3':'。'}}
+]},
+
+{type:'mc',label:'十',title:'閱讀理解（一）記敘文',per:2,passage:PFLAG,
+items:[
+{q:'作者第一次賣旗時，起初不敢開口，因為：',opts:['天氣太冷','緊張、害怕被拒絕','錢箱太重','媽媽責備'],ans:1,explain:'第二段寫她低下頭，覺得自己像木頭，因緊張而不敢開口。'},
+{q:'媽媽教作者怎樣做？',opts:['大聲叫賣','先微笑，再簡單說明用途','站在角落等','派貼紙給朋友'],ans:1,explain:'媽媽說先向別人微笑，再簡單說明用途。'},
+{q:'第一位伯伯買旗後，作者的心情是：',opts:['失望','生氣','開心，像小花盛開','疲倦'],ans:2,explain:'文中寫「心裏像有一朵小花盛開」。'},
+{q:'作者面對拒絕時怎樣做？',opts:['哭起來','說「不要緊，謝謝」','跟對方爭論','立刻回家'],ans:1,explain:'第四段寫有人拒絕，她便說「不要緊，謝謝」。'},
+{q:'第五段主要內容是：',opts:['賣旗的規則','作者的感受和得着','兒童醫院的歷史','媽媽的童年'],ans:1,explain:'第五段寫作者雖然累但開心，並明白微小力量也能幫助別人。'},
+{q:'本文主旨是：',opts:['賣旗很辛苦','鼓起勇氣，微小力量也能幫助別人','金錢最重要','媽媽永遠是對的'],ans:1,explain:'末段點明鼓起勇氣踏出第一步，微小力量也能幫助別人。'}
+]},
+
+{type:'mc',label:'十一',title:'閱讀理解（二）說明文',per:2,passage:PSLEEP,
+items:[
+{q:'文章說人的一生大約有多少時間在睡眠中度過？',opts:['三分之一','一半','四分之一','五分之一'],ans:0,explain:'第一段寫「大約有三分之一的時間」。'},
+{q:'睡眠不足的影響不包括：',opts:['精神不振','記憶力下降','容易生病','食量大增'],ans:3,explain:'文中沒有提到食量大增。'},
+{q:'睡眠時，大腦會：',opts:['停止工作','整理白天學到的知識','製造食物','消耗所有能量'],ans:1,explain:'第二段寫大腦會整理白天學到的知識並儲存。'},
+{q:'以下哪一項是良好睡眠習慣？',opts:['睡前玩手機','每天固定時間上牀','睡前吃得很飽','假日補睡'],ans:1,explain:'第三段建議每天固定時間上牀和起牀。'},
+{q:'「睡眠就像手機的充電時間」運用了甚麼修辭？',opts:['明喻','暗喻','擬人','排比'],ans:0,explain:'有「像」字，把睡眠比作充電，屬明喻。'},
+{q:'本文主要說明：',opts:['手機充電的方法','睡眠的重要和改善睡眠的方法','兒童的飲食習慣','夢的形成'],ans:1,explain:'全文說明睡眠的重要性和良好睡眠習慣。'}
+]},
+
+{type:'mc',label:'十二',title:'閱讀理解（三）實用文',per:2,passage:PSUMMER,
+items:[
+{q:'報名日期是：',opts:['6月1日至6月15日','7月1日至7月15日','7月8日至7月26日','6月15日至7月1日'],ans:0,explain:'通知第一行寫明報名日期。'},
+{q:'哪個活動適合小五學生且費用全免？',opts:['小小科學家','繪本創作班','社區小義工','全部都要收費'],ans:2,explain:'社區小義工對象為小五至中一，費用全免。'},
+{q:'參加「小小科學家」的會員費用是：',opts:['$320','$280','$300','免費'],ans:1,explain:'活動一費用$320，會員$280。'},
+{q:'以下哪一項正確？',opts:['三個活動都在七月逢星期二舉行','缺席超過兩次可能被取消資格','活動三要自備實驗工具','所有活動都在下午舉行'],ans:1,explain:'備註寫明缺席超過兩次，中心有權取消其餘課堂資格。'},
+{q:'本文屬於哪一種文體？',opts:['記敘文','說明文','實用文（活動須知）','詩歌'],ans:2,explain:'這是社區中心的活動報名須知，屬實用文。'}
+]}
+
+]};
+
+var ANALYSIS={
+title:'小五中文科 · 第二段考分析與攻略',
+intro:'第一段考全卷 50 分鐘，分為語文運用和閱讀理解兩大部分。以下整理第一段考的題型，並推測第二段考的方向。第二段考課文尚未公布，本遊戲以題型和閱讀能力訓練為主。',
+first:[
+{label:'一',type:'供詞填充',marks:'6%',content:'從詞語表選詞填空，考詞義和配搭',lesson:'詞語運用'},
+{label:'二',type:'不供詞填充',marks:'10%',content:'沒有詞語表，考近義詞和四字詞',lesson:'詞語運用'},
+{label:'三',type:'詞義辨析',marks:'4%',content:'近義詞辨析（振奮／振作等）',lesson:'詞語運用'},
+{label:'四',type:'以詞代義',marks:'4%',content:'用詞語代替畫線部分',lesson:'詞語運用'},
+{label:'五',type:'改寫句子',marks:'3%',content:'反問句改感嘆句',lesson:'句子加工'},
+{label:'六',type:'擴張句子',marks:'3%',content:'按提示加入原因、情態',lesson:'句子加工'},
+{label:'七',type:'重組句子',marks:'3%',content:'把詞語排成通順句子',lesson:'句子加工'},
+{label:'八',type:'句義綜合',marks:'4%',content:'歸納三句話的主要意思',lesson:'閱讀策略'},
+{label:'九',type:'句義辨析',marks:'2%',content:'理解言外之意',lesson:'閱讀策略'},
+{label:'十',type:'段義理解',marks:'2%',content:'找出段落中心意思',lesson:'閱讀策略'},
+{label:'十一',type:'排句成段',marks:'4%',content:'按邏輯排列句子',lesson:'閱讀策略'},
+{label:'十二',type:'標點符號',marks:'9%',content:'冒號、頓號、引號、省略號等',lesson:'語文知識'},
+{label:'十三',type:'閱讀理解（甲）',marks:'20%',content:'記敘文：小鬧鐘（人物、道理）',lesson:'記敘文'},
+{label:'十三',type:'閱讀理解（乙）',marks:'20%',content:'描寫文：雨中校園（景物、修辭）',lesson:'描寫文'},
+{label:'十三',type:'閱讀理解（丙）',marks:'10%',content:'實用文：店舖優惠海報',lesson:'實用文'}
+],
+predicted:[
+{label:'一',type:'供詞填充',marks:'12%',content:'第二段考詞語表選詞，重配搭',lesson:'詞語運用'},
+{label:'二',type:'不供詞填充',marks:'10%',content:'近義詞、四字詞、成語',lesson:'詞語運用'},
+{label:'三',type:'詞義辨析',marks:'4%',content:'詞義輕重、感情色彩',lesson:'詞語運用'},
+{label:'四',type:'以詞代義',marks:'4%',content:'解釋畫線部分',lesson:'詞語運用'},
+{label:'五',type:'改寫與擴張',marks:'10%',content:'感嘆、反問、設問、被字句',lesson:'句子加工'},
+{label:'六',type:'重組句子',marks:'4%',content:'關聯詞和修飾語位置',lesson:'句子加工'},
+{label:'七',type:'句義與段義',marks:'8%',content:'言外之意、中心句',lesson:'閱讀策略'},
+{label:'八',type:'排句成段',marks:'4%',content:'時間、因果、總分線索',lesson:'閱讀策略'},
+{label:'九',type:'標點符號',marks:'10%',content:'引號、冒號、頓號、省略號',lesson:'語文知識'},
+{label:'十',type:'閱讀理解（一）',marks:'12%',content:'記敘文：人物、感受、主旨',lesson:'記敘文'},
+{label:'十一',type:'閱讀理解（二）',marks:'12%',content:'說明文：特點、說明方法',lesson:'說明文'},
+{label:'十二',type:'閱讀理解（三）',marks:'10%',content:'實用文：海報、須知、表格',lesson:'實用文'}
+],
+tips:[
+'詞語題先看配搭：力量「薄弱」、臉色「憔悴」、價格「低廉」，平日多讀完整句子。',
+'以詞代義先用自己的話解釋畫線部分，再從選項找最接近的詞。',
+'改寫句子要保留原意：反問句用「難道……嗎」，感嘆句用「多麼……啊」。',
+'重組句子先找主角和動作，再放時間、地點和修飾語，最後讀一次檢查。',
+'標點題留意冒號引出下文、頓號分隔並列詞語、引號標示說話。',
+'閱讀記敘文要留意人物的行動、語言和改變，主旨常在最後一段。',
+'閱讀說明文要找主題句和說明方法，例子是為了說明特點。',
+'實用文先看標題、日期、對象、費用和條款，答案多可直接找到。',
+'做卷時先做有把握的題目，閱讀題要回到文章找線索，不要只憑印象。'
+],
+note:'第一段考資料來自學校試卷照片，本卷只保留題型並改寫內容，並非原卷。第二段考範圍以學校公布為準；如新增課文詞語，可在 units.js 加入單元，再重建。'
+};
+
+
+// STATE
+var S={mode:'single',cur:null,rq:[],ri:0,pts:[0,0],turn:0,stars:{},sound:true,names:['爸爸','孩子']};
+var LS_KEY='p5_chinese_v1';
+function loadProgress(){try{var d=localStorage.getItem(LS_KEY);if(d)S.stars=JSON.parse(d)}catch(e){}}
+function saveProgress(){try{localStorage.setItem(LS_KEY,JSON.stringify(S.stars))}catch(e){}}
+function totalStars(){var t=0;for(var k in S.stars)t+=S.stars[k];return t}
+
+// SOUND
+var audioCtx;
+function beep(f,d,t){if(!S.sound)return;try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=0.15;g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+d/1000);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d/1000)}catch(e){}}
+function sndCorrect(){beep(523,100);setTimeout(function(){beep(659,100)},100)}
+function sndWrong(){beep(220,300,'sawtooth')}
+function sndWin(){beep(523,120);setTimeout(function(){beep(659,120)},130);setTimeout(function(){beep(784,200)},260)}
+
+function toggleSound(){S.sound=!S.sound;document.getElementById('soundBtn').textContent='聲音：'+(S.sound?'開':'關')}
+
+// CONFETTI
+function confetti(){var c=['#ff8fab','#06d6a0','#4d96ff','#ffb703','#9b5de5','#ff8c42'];for(var i=0;i<40;i++){var e=document.createElement('div');e.className='conf';e.style.cssText='left:'+Math.random()*100+'vw;background:'+c[i%c.length]+';width:'+(6+Math.random()*6)+'px;height:'+(6+Math.random()*6)+'px;animation-duration:'+(1.5+Math.random()*2)+'s;animation-delay:'+(Math.random()*0.5)+'s';document.body.appendChild(e);setTimeout(function(el){el.remove()},4000,e)}}
+
+// SCREEN
+function showScreen(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});var el=document.getElementById('screen-'+id);if(el)el.classList.add('active')}
+
+function goHome(){
+  S.cur=null;S.rq=[];S.ri=0;S.pts=[0,0];S.turn=0;E=null;
+  document.getElementById('tbTitle').textContent='小五中文科 · 第二段考';
+  showScreen('home');renderHome();updateScoreline()}
+
+function setMode(m){
+  S.mode=m;
+  document.getElementById('modeSingle').classList.toggle('sel',m==='single');
+  document.getElementById('modeTwo').classList.toggle('sel',m==='two');
+  document.getElementById('nameRow').style.display=m==='two'?'flex':'none';
+  saveNames();
+}
+function saveNames(){
+  S.names[0]=document.getElementById('name1').value||'爸爸';
+  S.names[1]=document.getElementById('name2').value||'孩子';
+}
+function quickName(which,name){
+  var el=document.getElementById('name'+which);
+  if(el){el.value=name;saveNames();}
+}
+function maxStars(){return UNIT_KEYS.length+3+PAPER_KEYS.length*3}
+function paperStarsHTML(pid){
+  var got=S.stars[pid]||0;var h='';
+  for(var i=0;i<3;i++)h+='<span class="'+(i<got?'got':'off')+'">★</span>';
+  return h;
+}
+function renderUnitGrid(elId,keys){
+  var g=document.getElementById(elId);if(!g)return;var h='';
+  keys.forEach(function(k){
+    var u=DATA[k];
+    var got=S.stars[k]||0;
+    var max=u.id==='quiz'?3:1;
+    var st='';for(var i=0;i<max;i++)st+='<span class="'+(i<got?'got':'off')+'">★</span>';
+    h+='<div class="unit-card '+u.cls+'" onclick="enterUnit(\''+k+'\')">';
+    h+='<div class="u-num">'+u.num+'</div>';
+    h+='<h3>'+u.title+'</h3>';
+    h+='<div class="u-tag">'+u.tag+'</div>';
+    h+='<div class="ustars">'+st+'</div>';
+    h+='</div>';
+  });
+  g.innerHTML=h;
+}
+function renderPaperGrid(elId,keys){
+  var pg=document.getElementById(elId);if(!pg)return;var ph='';
+  keys.forEach(function(k){
+    var p=PAPERS[k];var best=S.stars[p.id]||0;
+    ph+='<div class="paper-card '+p.cls+'" onclick="enterPaper(\''+k+'\')">';
+    ph+='<span class="p-tag">'+p.tag+'</span><h3>'+p.title+'</h3>';
+    ph+='<div class="p-meta">'+p.sub+'<br>'+p.sections.length+'節 · '+p.total+'分 · 最佳成績：'+(best?best+' / 3 星':'未挑戰')+'</div>';
+    ph+='<div class="p-stars">'+paperStarsHTML(p.id)+'</div>';
+    ph+='</div>';
+  });
+  pg.innerHTML=ph;
+}
+function renderHome(){
+  renderUnitGrid('newUnitGrid',UNIT_KEYS.concat(['quiz']));
+  renderPaperGrid('newPaperGrid',PAPER_KEYS);
+  document.getElementById('totalStars').textContent=totalStars();
+  document.getElementById('maxStars').textContent=maxStars();
+}
+
+function enterUnit(k){
+  S.cur=k;
+  if(k==='quiz'){
+    // Build quiz from random questions across all units
+    var pool=[];
+    UNIT_KEYS.forEach(function(uk){
+      DATA[uk].questions.forEach(function(q){pool.push(q)});
+    });
+    shuffle(pool);
+    DATA.quiz.questions=pool.slice(0,20);
+  }
+  showReview();
+}
+
+// REVIEW
+var revIdx=0;
+function showReview(){
+  revIdx=0;showScreen('review');renderFlash();
+}
+function renderFlash(){
+  var u=DATA[S.cur];var r=u.review;
+  var c=document.getElementById('flashCard');
+  c.innerHTML='<div class="f-t">'+r[revIdx].t+'</div><div class="f-d">'+r[revIdx].d+'</div>';
+  document.getElementById('revCount').textContent=(revIdx+1)+' / '+r.length;
+}
+function revNav(d){
+  var u=DATA[S.cur];var r=u.review;
+  revIdx=Math.max(0,Math.min(r.length-1,revIdx+d));
+  renderFlash();
+}
+
+// QUIZ
+function startRounds(){
+  var u=DATA[S.cur];
+  S.rq=u.questions.slice();shuffle(S.rq);S.rq.forEach(shuffleChoice);
+  S.ri=0;S.pts=[0,0];S.turn=0;
+  showScreen('quiz');renderQ();
+}
+
+function renderQ(){
+  if(S.ri>=S.rq.length){showResult();return}
+  var q=S.rq[S.ri];
+  var sc=document.getElementById('screen-quiz');
+  var h='';
+  if(S.mode==='two'){
+    h+='<div class="turnbar p'+S.turn+'">'+S.names[S.turn]+' 的回合</div>';
+  }
+  h+='<div class="card">';
+  h+='<div class="qhead"><span class="qcount">第 '+(S.ri+1)+' / '+S.rq.length+' 題</span>';
+  h+='<div class="qtags"><span class="tag">'+typeLabel(q.type)+'</span></div></div>';
+  if(q.passage)h+='<details class="passage" open><summary>閱讀文章（可收起）</summary><div class="p-body">'+esc(q.passage)+'</div></details>';
+  h+='<div class="qtext">'+esc(q.q)+'</div>';
+
+  if(q.type==='mc'){
+    var letters='ABCD';
+    q.opts.forEach(function(o,i){
+      h+='<button class="opt" data-i="'+i+'" onclick="ansMC(this,'+i+','+q.ans+')"><span class="ltag">'+letters[i]+'</span><span>'+esc(o)+'</span></button>';
+    });
+  } else if(q.type==='tf'){
+    h+='<button class="opt" data-v="true" onclick="ansTF(this,true,'+q.ans+')"><span class="ltag">✓</span><span>對</span></button>';
+    h+='<button class="opt" data-v="false" onclick="ansTF(this,false,'+q.ans+')"><span class="ltag">✗</span><span>錯</span></button>';
+  } else if(q.type==='multi'){
+    S.multiSel=[];S.multiDone=false;
+    q.opts.forEach(function(o,i){
+      h+='<button class="chk" data-i="'+i+'" onclick="multiToggle(this,'+i+')"><span class="box"></span><span>'+esc(o)+'</span></button>';
+    });
+    h+='<div class="next-row" id="multiSubmit"><button class="btn btn-primary" onclick="ansMulti()">提交答案</button></div>';
+  }
+
+  h+='<div class="fb" id="feedback"></div>';
+  h+='<div class="next-row" id="nextRow" style="display:none"><button class="btn btn-primary" onclick="nextQ()">下一題 &#8594;</button></div>';
+  h+='</div>';
+  sc.innerHTML=h;
+}
+
+function ansMC(el,idx,ans){
+  if(el.classList.contains('correct')||el.classList.contains('wrong'))return;
+  document.querySelectorAll('.opt').forEach(function(o){o.disabled=true});
+  var correct=idx===ans;
+  if(correct){el.classList.add('correct');S.pts[S.turn]++;sndCorrect()}else{
+    el.classList.add('wrong');sndWrong();
+    document.querySelectorAll('.opt')[ans].classList.add('correct');
+  }
+  showFB(correct,S.rq[S.ri].explain);
+}
+
+function ansTF(el,val,ans){
+  if(el.classList.contains('correct')||el.classList.contains('wrong'))return;
+  document.querySelectorAll('.opt').forEach(function(o){o.disabled=true});
+  var correct=val===ans;
+  if(correct){el.classList.add('correct');S.pts[S.turn]++;sndCorrect()}else{
+    el.classList.add('wrong');sndWrong();
+    document.querySelectorAll('.opt').forEach(function(o){if((o.dataset.v==='true')===(ans===true))o.classList.add('correct')});
+  }
+  showFB(correct,S.rq[S.ri].explain);
+}
+
+function multiToggle(el,i){
+  if(S.multiDone)return;
+  var pos=S.multiSel.indexOf(i);
+  if(pos>=0)S.multiSel.splice(pos,1);else S.multiSel.push(i);
+  el.classList.toggle('sel');
+  el.querySelector('.box').textContent=(el.classList.contains('sel')?'✓':'');
+}
+function ansMulti(){
+  if(S.multiDone)return;
+  S.multiDone=true;
+  var q=S.rq[S.ri],sel=S.multiSel.slice().sort(),ans=q.ans.slice().sort();
+  var correct=sel.length===ans.length&&sel.every(function(v,i){return v===ans[i]});
+  document.querySelectorAll('#screen-quiz .chk').forEach(function(el){
+    el.disabled=true;var i=parseInt(el.dataset.i,10);
+    if(q.ans.indexOf(i)>=0)el.classList.add('ok');
+    else if(el.classList.contains('sel'))el.classList.add('no');
+  });
+  var sub=document.getElementById('multiSubmit');if(sub)sub.style.display='none';
+  if(correct){S.pts[S.turn]++;sndCorrect();}else{sndWrong();}
+  showFB(correct,(correct?'':'正確答案：'+q.ans.map(function(i){return q.opts[i]}).join('、')+'。')+(q.explain||''));
+}
+
+function showFB(ok,txt){
+  var fb=document.getElementById('feedback');
+  fb.className='fb show '+(ok?'ok':'bad');
+  fb.innerHTML='<div class="fb-title">'+(ok?'✓ 答對了！':'✗ 答錯了')+'</div>'+txt;
+  document.getElementById('nextRow').style.display='';
+}
+
+function nextQ(){
+  S.ri++;
+  if(S.mode==='two')S.turn=1-S.turn;
+  updateScoreline();
+  renderQ();
+}
+
+function updateScoreline(){
+  var sl=document.getElementById('scoreline');
+  if(S.mode==='two'&&S.rq.length>0){
+    sl.innerHTML='<div class="score p0">'+S.names[0]+': '+S.pts[0]+'</div><div class="score p1">'+S.names[1]+': '+S.pts[1]+'</div>';
+  }else{sl.innerHTML=''}
+}
+
+// RESULT
+function showResult(){
+  showScreen('result');sndWin();confetti();
+  var u=DATA[S.cur];var total=S.rq.length;
+  var score=S.mode==='two'?Math.max(S.pts[0],S.pts[1]):S.pts[0];
+  var pct=Math.round(score/total*100);
+  var stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
+
+  // Save stars
+  if(S.cur==='quiz'){
+    var prev=S.stars.quiz||0;
+    if(stars>prev)S.stars.quiz=stars;
+  }else{
+    S.stars[S.cur]=1;
+  }
+  saveProgress();
+
+  var starH='';for(var i=0;i<3;i++)starH+='<span class="'+(i<stars?'got':'no')+'">★</span>';
+  var msg=stars===3?'太棒了！完美表現！🎉':stars===2?'做得很好！繼續努力！👏':stars===1?'不錯！再試一次可以更好！💪':'別灰心，多練習就會進步！💪';
+
+  var h='<h2>'+u.title+' — 完成！</h2>';
+  h+='<div class="bigscore">'+score+' / '+total+'</div>';
+  h+='<div class="rstars">'+starH+'</div>';
+  h+='<div class="rmsg">'+msg+'</div>';
+  h+='<div class="rsub">正確率：'+pct+'%'+(S.mode==='two'?'<br>'+S.names[0]+': '+S.pts[0]+' 分 | '+S.names[1]+': '+S.pts[1]+' 分':'')+'</div>';
+  h+='<div class="rbtns">';
+  h+='<button class="btn btn-primary" onclick="goHome()">返回主頁</button>';
+  h+='<button class="btn btn-ghost" onclick="enterUnit(\''+S.cur+'\')">再挑戰一次</button>';
+  h+='</div>';
+  document.getElementById('resultBox').innerHTML=h;
+}
+
+// STARS TABLE
+function showStars(){
+  showScreen('stars');
+  var keys=UNIT_KEYS.concat(['quiz']);
+  var h='<tr><th>項目</th><th>星星</th><th>狀態</th></tr>';
+  var total=0;
+  keys.forEach(function(k){
+    var u=DATA[k];var got=S.stars[k]||0;var mx=k==='quiz'?3:1;
+    total+=got;
+    var st='';for(var i=0;i<mx;i++)st+='<span class="'+(i<got?'got':'no')+'">★</span>';
+    h+='<tr><td>'+u.title+'</td><td>'+st+'</td><td>'+(got>=mx?'已完成':'未完成')+'</td></tr>';
+  });
+  PAPER_KEYS.forEach(function(k){
+    var p=PAPERS[k];var got=S.stars[p.id]||0;total+=got;
+    h+='<tr><td>'+p.title+'</td><td>'+paperStarsHTML(p.id)+'</td><td>'+(got>=3?'已完成':got>0?'最佳 '+got+' 星':'未挑戰')+'</td></tr>';
+  });
+  document.getElementById('starTable').innerHTML=h;
+  var mx=maxStars();
+  var reward=total>=mx?'🏆 全部完成！你是中文小博士！':total>=Math.round(mx*0.75)?'🌟 很棒！快要全部完成了！':total>=Math.round(mx*0.4)?'👍 不錯的成績！繼續加油！':'💪 多練習，你會越來越好的！';
+  document.getElementById('rewardBox').innerHTML='星星總數：'+total+' / '+mx+'<br>'+reward;
+}
+
+function showAnalysis(){
+  var a=ANALYSIS,h='';
+  h+='<div class="round-banner">'+a.title+'</div>';
+  h+='<div class="card"><div class="hintline">'+a.intro+'</div>';
+  h+='<h3 style="margin:14px 0 4px">第一段考題型（參考）</h3>';
+  h+='<table class="tbl"><tr><th>節</th><th>題型</th><th>分數</th><th>考核內容</th><th>對應課</th></tr>';
+  a.first.forEach(function(r){h+='<tr><td>'+r.label+'</td><td>'+r.type+'</td><td>'+r.marks+'</td><td>'+r.content+'</td><td>'+r.lesson+'</td></tr>';});
+  h+='</table>';
+  h+='<h3 style="margin:14px 0 4px">第二段考預測（題型與能力）</h3>';
+  h+='<table class="tbl"><tr><th>節</th><th>題型</th><th>分數</th><th>預測內容</th><th>對應課</th></tr>';
+  a.predicted.forEach(function(r){h+='<tr><td>'+r.label+'</td><td>'+r.type+'</td><td>'+r.marks+'</td><td>'+r.content+'</td><td>'+r.lesson+'</td></tr>';});
+  h+='</table>';
+  h+='<h3 style="margin:14px 0 4px">溫習與答題技巧</h3><ul class="tips">';
+  a.tips.forEach(function(t){h+='<li>'+t+'</li>';});
+  h+='</ul>';
+  h+='<div class="hintline" style="margin-top:14px">'+a.note+'</div>';
+  h+='<div class="next-row"><button class="btn btn-primary" onclick="goHome()">返回主頁</button></div></div>';
+  document.getElementById('screen-analysis').innerHTML=h;
+  showScreen('analysis');
+}
+
+// ===== EXAM MODE (tap-only) =====
+var E=null;
+function sectionMarks(s){
+  if(s.type==='match'){var t=0;s.groups.forEach(function(g){t+=g.left.length*(g.per||s.per)});return t}
+  if(s.type==='classify'){var t2=0;s.groups.forEach(function(g){t2+=g.items.length*(g.per||s.per)});return t2}
+  if(s.type==='venn'){return s.statements.length*s.per}
+  if(s.type==='order'){return s.marks||s.per||0}
+  if(s.type==='punctuation'){var t3=0;s.items.forEach(function(it){t3+=Object.keys(it.answer).length*s.per});return t3}
+  return (s.items?s.items.length*s.per:0);
+}
+function passageHTML(s){
+  return s.passage?'<details class="passage" open><summary>閱讀文章（可收起）</summary><div class="p-body">'+esc(s.passage)+'</div></details>':'';
+}
+function enterPaper(k){
+  E={key:k,paper:PAPERS[k],sec:0,item:0,earned:0,secEarned:{},wrong:[],board:null,mcDone:false,saved:false,retry:null,retryIdx:0,retryDone:false};
+  document.getElementById('tbTitle').textContent=PAPERS[k].title;
+  showScreen('exam');renderPaperIntro();
+}
+function renderPaperIntro(){
+  var p=E.paper,h='';
+  h+='<div class="round-banner">'+p.title+'</div>';
+  h+='<div class="card">';
+  h+='<h2 style="margin-bottom:8px">'+p.sub+'</h2>';
+  h+='<div class="hintline">'+p.note+'</div>';
+  h+='<table class="sec-table">';
+  p.sections.forEach(function(s){h+='<tr><td>('+s.label+') '+s.title+'</td><td>'+sectionMarks(s)+'%</td></tr>';});
+  h+='<tr><td><b>總分</b></td><td><b>'+p.total+'%</b></td></tr></table>';
+  h+='<div class="hint">玩法：全部點選作答。填充、填表、填圖先點答案再點空格；配對先點左項再點右項；排序和 Venn 按指示點選。每節完成後按「下一節」。</div>';
+  h+='<div class="exam-actions"><button class="btn btn-primary" onclick="startPaper()">開始作答</button><button class="btn btn-ghost" onclick="goHome()">返回主頁</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function startPaper(){
+  E.sec=0;E.item=0;E.earned=0;E.secEarned={};E.wrong=[];E.board=null;E.mcDone=false;
+  E.paper.sections.forEach(function(s){(s.items||[]).forEach(shuffleChoice);});
+  renderExam();
+}
+function curSec(){return E.paper.sections[E.sec]}
+function examHeader(){
+  var s=curSec();
+  return '<div class="exam-progress"><span>第 '+(E.sec+1)+' / '+E.paper.sections.length+' 節 · ('+s.label+') '+s.title+'</span><span class="ep-marks">目前得分：'+E.earned+' / '+E.paper.total+'</span></div><div class="round-banner">('+s.label+') '+s.title+' · '+sectionMarks(s)+'%</div>';
+}
+function renderExam(){
+  var s=curSec();
+  if(s.type==='mc')renderExamMC();
+  else if(s.type==='multi')renderExamMulti();
+  else if(s.type==='wordbank')renderWordbank();
+  else if(s.type==='table')renderTable();
+  else if(s.type==='match')renderMatch();
+  else if(s.type==='classify')renderClassify();
+  else if(s.type==='venn')renderVenn();
+  else if(s.type==='order')renderOrder();
+  else if(s.type==='sentence')renderSentence();
+  else if(s.type==='punctuation')renderPunc();
+}
+function renderExamMC(){
+  var s=curSec(),q=s.items[E.item];
+  var h=examHeader()+'<div class="card">';
+  h+=passageHTML(s);
+  h+='<div class="qhead"><span class="qcount">第 '+(E.item+1)+' / '+s.items.length+' 題</span><span class="tag">'+s.per+'%</span></div>';
+  if(q.pre)h+='<div class="hintline">'+esc(q.pre)+'</div>';
+  h+='<div class="qtext">'+esc(q.q)+'</div>';
+  var letters='ABCD';
+  q.opts.forEach(function(o,i){h+='<button class="opt" onclick="examAnsMC(this,'+i+')"><span class="ltag">'+letters.charAt(i)+'</span><span>'+esc(o)+'</span></button>';});
+  h+='<div class="fb" id="examFb"></div>';
+  h+='<div class="next-row" id="examNextRow" style="display:none"><button class="btn btn-primary" onclick="examNextMC()">'+(E.item+1>=s.items.length?'完成本節 →':'下一題 →')+'</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+  E.mcDone=false;
+}
+function examAnsMC(el,idx){
+  if(E.mcDone)return;
+  E.mcDone=true;
+  var s=curSec(),q=s.items[E.item];
+  var opts=document.querySelectorAll('#screen-exam .opt');
+  opts.forEach(function(o){o.disabled=true});
+  var ok=idx===q.ans;
+  if(ok){el.classList.add('correct');E.earned+=s.per;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+s.per;sndCorrect();}
+  else{el.classList.add('wrong');if(opts[q.ans])opts[q.ans].classList.add('correct');sndWrong();
+    E.wrong.push({type:'mc',q:q.q,opts:q.opts.slice(),ans:q.ans,explain:q.explain||'',passage:s.passage||''});}
+  var fb=document.getElementById('examFb');
+  fb.className='fb show '+(ok?'ok':'bad');
+  fb.innerHTML='<div class="fb-title">'+(ok?'✓ 答對了！':'✗ 答錯了')+'</div>'+(!ok?'正確答案：'+'ABCD'.charAt(q.ans)+'. '+esc(q.opts[q.ans])+'<br>':'')+(q.explain?esc(q.explain):'');
+  document.getElementById('examNextRow').style.display='';
+}
+function examNextMC(){
+  var s=curSec();
+  if(E.item+1<s.items.length){E.item++;renderExamMC();}
+  else examNextSection();
+}
+// --- multi-select ---
+function renderExamMulti(){
+  var s=curSec(),q=s.items[E.item];
+  var h=examHeader()+'<div class="card">';
+  h+=passageHTML(s);
+  h+='<div class="qhead"><span class="qcount">第 '+(E.item+1)+' / '+s.items.length+' 題</span><span class="tag">多選 · '+s.per+'%</span></div>';
+  if(q.pre)h+='<div class="hintline">'+esc(q.pre)+'</div>';
+  h+='<div class="qtext">'+esc(q.q)+'</div>';
+  E.multiSel=[];E.multiDone=false;
+  q.opts.forEach(function(o,i){h+='<button class="chk" data-i="'+i+'" onclick="examMultiToggle(this,'+i+')"><span class="box"></span><span>'+esc(o)+'</span></button>';});
+  h+='<div class="next-row" id="examMultiSubmit"><button class="btn btn-primary" onclick="examAnsMulti()">提交答案</button></div>';
+  h+='<div class="fb" id="examFb"></div>';
+  h+='<div class="next-row" id="examNextRow" style="display:none"><button class="btn btn-primary" onclick="examNextMulti()">'+(E.item+1>=s.items.length?'完成本節 →':'下一題 →')+'</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function examMultiToggle(el,i){
+  if(E.multiDone)return;
+  var pos=E.multiSel.indexOf(i);
+  if(pos>=0)E.multiSel.splice(pos,1);else E.multiSel.push(i);
+  el.classList.toggle('sel');
+  el.querySelector('.box').textContent=(el.classList.contains('sel')?'✓':'');
+}
+function examAnsMulti(){
+  if(E.multiDone)return;
+  E.multiDone=true;
+  var s=curSec(),q=s.items[E.item],sel=E.multiSel.slice().sort(),ans=q.ans.slice().sort();
+  var ok=sel.length===ans.length&&sel.every(function(v,i){return v===ans[i]});
+  document.querySelectorAll('#screen-exam .chk').forEach(function(el){
+    el.disabled=true;var i=parseInt(el.dataset.i,10);
+    if(q.ans.indexOf(i)>=0)el.classList.add('ok');
+    else if(el.classList.contains('sel'))el.classList.add('no');
+  });
+  var sub=document.getElementById('examMultiSubmit');if(sub)sub.style.display='none';
+  if(ok){E.earned+=s.per;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+s.per;sndCorrect();}
+  else{sndWrong();E.wrong.push({type:'multi',q:q.q,opts:q.opts.slice(),ans:q.ans.slice(),explain:q.explain||'',passage:s.passage||''});}
+  var fb=document.getElementById('examFb');
+  fb.className='fb show '+(ok?'ok':'bad');
+  fb.innerHTML='<div class="fb-title">'+(ok?'✓ 答對了！':'✗ 答錯了')+'</div>'+(!ok?'正確答案：'+q.ans.map(function(i){return q.opts[i]}).join('、')+'<br>':'')+(q.explain?esc(q.explain):'');
+  document.getElementById('examNextRow').style.display='';
+}
+function examNextMulti(){
+  var s=curSec();
+  if(E.item+1<s.items.length){E.item++;renderExamMulti();}
+  else examNextSection();
+}
+// --- sentence reordering ---
+function renderSentence(){
+  if(!E.board)E.board={seq:[],checked:false,msg:''};
+  var s=curSec(),it=s.items[E.item],b=E.board;
+  var h=examHeader()+'<div class="card">';
+  h+='<div class="hint">'+esc(s.intro||'把下面的詞語排成意思通順的句子。')+' 點詞語加入句子，點已選詞語可取消。</div>';
+  h+='<div class="hint">你的句子：</div><div class="sent-seq">';
+  if(!b.seq.length)h+='<span style="color:#7a7fae">未選擇</span>';
+  b.seq.forEach(function(wi,pos){
+    var cls='sent-chip';
+    if(b.checked){var correct=it.answers[0];cls+=(pos<correct.length&&wi===correct[pos]?' ok':' no');}
+    h+='<button class="'+cls+'" onclick="sentenceRemove('+pos+')" '+(b.checked?'disabled':'')+'>'+esc(it.words[wi])+'</button>';
+  });
+  h+='</div>';
+  var remaining=[];
+  it.words.forEach(function(w,i){if(b.seq.indexOf(i)<0)remaining.push(i)});
+  if(remaining.length){
+    h+='<div class="hint">未用的詞語：</div><div class="sent-pool">';
+    remaining.forEach(function(i){h+='<button class="sent-chip" '+(b.checked?'disabled':'')+' onclick="sentenceAdd('+i+')">'+esc(it.words[i])+'</button>';});
+    h+='</div>';
+  }
+  if(b.checked)h+='<div class="hintline">正確句子：'+esc(it.answers[0].map(function(i){return it.words[i]}).join(''))+'</div>';
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSentence()">'+(E.item+1>=s.items.length?'完成本節 →':'下一題 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitSentence()">提交句子</button><button class="btn btn-ghost" onclick="sentenceClear()">清除</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function sentenceAdd(i){var b=E.board;if(b.checked||b.seq.indexOf(i)>=0)return;b.seq.push(i);b.msg='';renderSentence();}
+function sentenceRemove(pos){var b=E.board;if(b.checked)return;b.seq.splice(pos,1);b.msg='';renderSentence();}
+function sentenceClear(){var b=E.board;if(b.checked)return;b.seq=[];b.msg='';renderSentence();}
+function examSubmitSentence(){
+  var s=curSec(),it=s.items[E.item],b=E.board;
+  if(b.seq.length<it.words.length){b.msg='請把全部詞語排好。';renderSentence();return}
+  var got=b.seq.map(function(i){return it.words[i]}).join('');
+  var ok=it.answers.some(function(ans){return ans.map(function(i){return it.words[i]}).join('')===got});
+  var mk=ok?s.per:0;
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  if(!ok)E.wrong.push({type:'sentence',words:it.words.slice(),answers:it.answers.map(function(a){return a.slice()}),explain:it.explain||''});
+  b.checked=true;b.msg='本題得分：'+mk+' / '+s.per+'%';
+  if(ok)sndWin();else sndWrong();
+  renderSentence();
+}
+function examNextSentence(){
+  var s=curSec();
+  if(E.item+1<s.items.length){E.item++;E.board=null;renderSentence();}
+  else examNextSection();
+}
+// --- punctuation ---
+var PUNCT=['，','。','、','：','；','！','？','「','」','（','）','……'];
+function renderPunc(){
+  if(!E.board)E.board={map:{},pick:null,checked:false,msg:''};
+  var s=curSec(),it=s.items[E.item],b=E.board;
+  var h=examHeader()+'<div class="card">';
+  h+='<div class="hint">'+esc(s.intro||'')+' 點選標點符號，再點選句子中的空格；點已填空格可取回。</div>';
+  h+='<div class="punc-bank">'+PUNCT.map(function(p){return '<button class="punc-chip'+(b.pick===p?' sel':'')+'" '+(b.checked?'disabled':'')+' onclick="puncPick(\''+p+'\')">'+p+'</button>';}).join('')+'</div>';
+  h+='<div class="punc-text">'+puncText(it,b.checked)+'</div>';
+  if(b.checked){
+    var wrongs=[];Object.keys(it.answer).forEach(function(n){if(b.map[n]!==it.answer[n])wrongs.push('第 '+n+' 格應填「'+it.answer[n]+'」');});
+    if(wrongs.length)h+='<div class="hintline">'+wrongs.join('；')+'</div>';
+  }
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextPunc()">'+(E.item+1>=s.items.length?'完成本節 →':'下一題 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitPunc()">提交本節</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function puncText(it,checked){
+  return esc(it.text).replace(/\{(\d+)\}/g,function(m,n){
+    var b=E.board,val=b.map[n];
+    var cls='punc-blank'+(val?' filled':'');
+    if(checked)cls+=(val===it.answer[n]?' ok':' no');
+    return '<span class="'+cls+'" onclick="puncBlank('+n+')">'+(val||'＿')+'</span>';
+  });
+}
+function puncPick(p){var b=E.board;if(b.checked)return;b.pick=(b.pick===p?null:p);b.msg='';renderPunc();}
+function puncBlank(n){var b=E.board;if(b.checked)return;if(b.map[n]){delete b.map[n];b.pick=null;}else if(b.pick){b.map[n]=b.pick;b.pick=null;}b.msg='';renderPunc();}
+function examSubmitPunc(){
+  var s=curSec(),it=s.items[E.item],b=E.board;
+  var missing=false;Object.keys(it.answer).forEach(function(n){if(!b.map[n])missing=true;});
+  if(missing){b.msg='還有空格未填。';renderPunc();return;}
+  var mk=0,wrong=0;
+  Object.keys(it.answer).forEach(function(n){
+    if(b.map[n]===it.answer[n])mk+=s.per;
+    else{wrong++;E.wrong.push({type:'punc',text:it.text,answers:Object.assign({},it.answer),blank:n,correct:it.answer[n]});}
+  });
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  b.checked=true;b.msg='本題得分：'+mk+' / '+(Object.keys(it.answer).length*s.per)+'%';
+  if(!wrong)sndWin();else sndWrong();
+  renderPunc();
+}
+function examNextPunc(){
+  var s=curSec();
+  if(E.item+1<s.items.length){E.item++;E.board=null;renderPunc();}
+  else examNextSection();
+}
+function examNextSection(){
+  if(E.sec+1>=E.paper.sections.length){showExamResult();return}
+  E.sec++;E.item=0;E.mcDone=false;E.board=null;renderExam();
+}
+// --- word bank ---
+function renderWordbank(){
+  if(!E.board)E.board={map:{},pick:null,checked:false,msg:''};
+  var s=curSec(),b=E.board,used={};
+  Object.keys(b.map).forEach(function(k){used[b.map[k]]=1});
+  var h=examHeader()+'<div class="card">';
+  if(s.scene)h+='<div class="scene-card">'+s.scene+'</div>';
+  h+='<div class="hint">'+(s.intro||'點選一個詞語，再點選句子中的橫線；點已填的橫線可取回詞語。每個詞語只可用一次。')+'</div>';
+  h+='<div class="bank">'+s.bank.map(function(w,bi){
+    var cls='wb-chip'+(used[bi]?' used':'')+(b.pick===bi?' sel':'');
+    return '<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="wbPick('+bi+')">'+esc(w)+'</button>';
+  }).join('')+'</div>';
+  s.items.forEach(function(it,i){
+    h+='<div class="wb-item"><span class="wb-num">'+(i+1)+'.</span><span>'+wbQuestionHTML(it.q,i);
+    if(b.checked&&b.map[i]!==undefined&&s.bank[b.map[i]]!==it.ans)h+='<span class="wb-ans">正確答案：'+esc(it.ans)+'</span>';
+    h+='</span></div>';
+  });
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSection()">'+(E.sec+1>=E.paper.sections.length?'查看成績 →':'下一節 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitWordbank()">提交本節</button><button class="btn btn-ghost" onclick="wbClear()">清除全部</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function wbQuestionHTML(q,i){
+  var s=curSec(),b=E.board,val=b.map[i];
+  var word=val!==undefined?s.bank[val]:'點此';
+  var cls='wb-blank'+(val!==undefined?' filled':'');
+  if(b.checked&&val!==undefined)cls+=(s.bank[val]===s.items[i].ans?' ok':' no');
+  var parts=esc(q).split('____');
+  return parts[0]+'<span class="'+cls+'" onclick="wbBlank('+i+')">'+esc(word)+'</span>'+(parts[1]||'');
+}
+function wbPick(bi){
+  var b=E.board;if(b.checked)return;
+  var used=false;Object.keys(b.map).forEach(function(k){if(b.map[k]===bi)used=true});
+  if(used)return;
+  b.pick=(b.pick===bi?null:bi);b.msg='';renderWordbank();
+}
+function wbBlank(i){
+  var b=E.board;if(b.checked)return;
+  if(b.map[i]!==undefined){delete b.map[i];b.pick=null;}
+  else if(b.pick!==null){
+    Object.keys(b.map).forEach(function(k){if(b.map[k]===b.pick)delete b.map[k]});
+    b.map[i]=b.pick;b.pick=null;
+  }
+  b.msg='';renderWordbank();
+}
+function wbClear(){
+  var b=E.board;if(b.checked)return;
+  b.map={};b.pick=null;b.msg='';renderWordbank();
+}
+function examSubmitWordbank(){
+  var s=curSec(),b=E.board;
+  if(Object.keys(b.map).length<s.items.length){b.msg='還有橫線未填，請先填滿全部 '+s.items.length+' 條。';renderWordbank();return}
+  var correct=0;
+  s.items.forEach(function(it,i){
+    var v=b.map[i],got=v!==undefined?s.bank[v]:'';
+    if(got===it.ans)correct++;
+    else E.wrong.push({type:'wb',q:it.q,correct:it.ans,bank:s.bank.slice()});
+  });
+  var mk=correct*s.per;
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  b.checked=true;b.msg='本節得分：'+mk+' / '+sectionMarks(s)+'%';
+  if(correct===s.items.length)sndWin();else sndWrong();
+  renderWordbank();
+}
+// --- table fill ---
+function renderTable(){
+  if(!E.board)E.board={map:{},pick:null,checked:false,msg:''};
+  var s=curSec(),b=E.board,used={};
+  Object.keys(b.map).forEach(function(k){used[b.map[k]]=1});
+  var letters='ABCDE';
+  var h=examHeader()+'<div class="card">';
+  if(s.scene)h+='<div class="scene-card">'+s.scene+'</div>';
+  h+='<div class="hint">'+(s.intro||'點選一個答案，再點選表格內的橫線；每個答案只可用一次。')+'</div>';
+  h+='<div class="bank">'+s.bank.map(function(w,bi){
+    var cls='wb-chip'+(used[bi]?' used':'')+(b.pick===bi?' sel':'');
+    return '<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="tablePick('+bi+')"><span class="tb-letter">'+letters.charAt(bi)+'</span>'+esc(w)+'</button>';
+  }).join('')+'</div>';
+  h+='<table class="exam-table"><tr><th>'+esc(s.columns[0])+'</th><th>'+esc(s.columns[1])+'</th></tr>';
+  s.items.forEach(function(it,i){
+    var val=b.map[i];
+    var word=val!==undefined?s.bank[val]:'點此選擇';
+    var cls='tb-blank'+(val!==undefined?' filled':'');
+    if(b.checked&&val!==undefined)cls+=(s.bank[val]===it.ans?' ok':' no');
+    h+='<tr><td>'+esc(it.left)+'</td><td><span class="'+cls+'" onclick="tableBlank('+i+')">'+esc(word)+'</span>';
+    if(b.checked&&val!==undefined&&s.bank[val]!==it.ans)h+='<div class="wb-ans">正確答案：'+esc(it.ans)+'</div>';
+    h+='</td></tr>';
+  });
+  h+='</table>';
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSection()">'+(E.sec+1>=E.paper.sections.length?'查看成績 →':'下一節 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitTable()">提交本節</button><button class="btn btn-ghost" onclick="tableClear()">清除全部</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function tablePick(bi){
+  var b=E.board;if(b.checked)return;
+  var used=false;Object.keys(b.map).forEach(function(k){if(b.map[k]===bi)used=true});
+  if(used)return;
+  b.pick=(b.pick===bi?null:bi);b.msg='';renderTable();
+}
+function tableBlank(i){
+  var b=E.board;if(b.checked)return;
+  if(b.map[i]!==undefined){delete b.map[i];b.pick=null;}
+  else if(b.pick!==null){
+    Object.keys(b.map).forEach(function(k){if(b.map[k]===b.pick)delete b.map[k]});
+    b.map[i]=b.pick;b.pick=null;
+  }
+  b.msg='';renderTable();
+}
+function tableClear(){var b=E.board;if(b.checked)return;b.map={};b.pick=null;b.msg='';renderTable();}
+function examSubmitTable(){
+  var s=curSec(),b=E.board;
+  if(Object.keys(b.map).length<s.items.length){b.msg='還有橫線未填，請先填滿全部 '+s.items.length+' 條。';renderTable();return}
+  var correct=0;
+  s.items.forEach(function(it,i){
+    var v=b.map[i],got=v!==undefined?s.bank[v]:'';
+    if(got===it.ans)correct++;
+    else E.wrong.push({type:'wb',q:it.left+' → ____',correct:it.ans,bank:s.bank.slice()});
+  });
+  var mk=correct*s.per;
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  b.checked=true;b.msg='本節得分：'+mk+' / '+sectionMarks(s)+'%';
+  if(correct===s.items.length)sndWin();else sndWrong();
+  renderTable();
+}
+
+// --- matching ---
+function renderMatch(){
+  if(!E.board)E.board={map:{},sel:null,checked:false,msg:''};
+  var s=curSec(),b=E.board,letters='ABCDE';
+  var h=examHeader()+'<div class="card"><div class="hint">點選左邊的項目，再點選右邊的答案。點已配對的左項可重新選擇。</div>';
+  s.groups.forEach(function(grp,gi){
+    h+='<div class="mgroup"><h4>'+esc(grp.title)+'</h4><div class="mgrid">';
+    h+='<div><div class="mcol-title">項目</div>';
+    grp.left.forEach(function(l,li){
+      var key=gi+'_'+li,r=b.map[key],cls='mcell';
+      if(b.sel===key)cls+=' sel';
+      if(b.checked&&r!==undefined)cls+=(r===grp.answers[li]?' ok':' no');
+      h+='<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="matchPick('+gi+','+li+')">'+esc(l)+'<span class="pair">'+(r!==undefined?'('+letters.charAt(r)+')':'')+'</span></button>';
+      if(b.checked&&r!==grp.answers[li])h+='<span class="wb-ans">正確：'+letters.charAt(grp.answers[li])+'</span>';
+    });
+    h+='</div><div><div class="mcol-title">選項</div>';
+    grp.right.forEach(function(r,ri){
+      h+='<button class="mcell" '+(b.checked?'disabled':'')+' onclick="matchRight('+gi+','+ri+')"><span class="pair" style="float:left;margin-right:8px">'+letters.charAt(ri)+'</span>'+esc(r)+'</button>';
+    });
+    h+='</div></div></div>';
+  });
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSection()">'+(E.sec+1>=E.paper.sections.length?'查看成績 →':'下一節 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitMatch()">提交本節</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function matchPick(gi,li){
+  var b=E.board;if(b.checked)return;
+  var key=gi+'_'+li;
+  if(b.map[key]!==undefined)delete b.map[key];
+  b.sel=(b.sel===key?null:key);b.msg='';renderMatch();
+}
+function matchRight(gi,ri){
+  var b=E.board;if(b.checked||!b.sel)return;
+  var parts=b.sel.split('_');
+  if(parseInt(parts[0],10)!==gi){b.msg='請先點選同一組左邊的項目。';renderMatch();return}
+  b.map[b.sel]=ri;b.sel=null;b.msg='';renderMatch();
+}
+function examSubmitMatch(){
+  var s=curSec(),b=E.board,mk=0;
+  s.groups.forEach(function(grp,gi){
+    var per=grp.per||s.per;
+    grp.left.forEach(function(l,li){
+      var key=gi+'_'+li,r=b.map[key];
+      if(r===grp.answers[li])mk+=per;
+      else E.wrong.push({type:'match',left:l,right:grp.right.slice(),ans:grp.answers[li]});
+    });
+  });
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  b.checked=true;b.msg='本節得分：'+mk+' / '+sectionMarks(s)+'%';
+  sndWin();renderMatch();
+}
+// --- classify / venn-style board ---
+function renderClassify(){
+  if(!E.board)E.board={map:{},sel:null,checked:false,msg:''};
+  var s=curSec(),b=E.board;
+  var h=examHeader()+'<div class="card"><div class="hint">點選一個項目，再點選所屬類別；點已放入類別的項目可重新選擇。</div>';
+  s.groups.forEach(function(grp,gi){
+    h+='<div class="mgroup"><h4>'+esc(grp.title)+'</h4>';
+    var pool=[];
+    grp.items.forEach(function(it,ii){if(b.map[gi+'_'+ii]===undefined)pool.push(it);});
+    h+='<div class="pool">';
+    grp.items.forEach(function(it,ii){
+      if(b.map[gi+'_'+ii]!==undefined)return;
+      var cls='citem'+(b.sel===gi+'_'+ii?' sel':'');
+      h+='<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="clsPick('+gi+','+ii+')">'+it.e+' '+esc(it.t)+'</button>';
+    });
+    h+='</div>';
+    h+='<div class="catwrap">';
+    grp.cats.forEach(function(cat,ci){
+      h+='<div class="catbox" onclick="clsDrop('+gi+','+ci+')"><h4>'+esc(cat)+'</h4><div class="cat-items">';
+      grp.items.forEach(function(it,ii){
+        if(b.map[gi+'_'+ii]!==ci)return;
+        var cls='citem';
+        if(b.checked)cls+=(it.ans===ci?' ok':' no');
+        h+='<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="event.stopPropagation();clsPick('+gi+','+ii+')">'+it.e+' '+esc(it.t)+'</button>';
+      });
+      h+='</div></div>';
+    });
+    h+='</div></div>';
+  });
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSection()">'+(E.sec+1>=E.paper.sections.length?'查看成績 →':'下一節 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitClassify()">提交本節</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function clsPick(gi,ii){
+  var b=E.board;if(b.checked)return;
+  var key=gi+'_'+ii;
+  if(b.map[key]!==undefined)delete b.map[key];
+  b.sel=(b.sel===key?null:key);b.msg='';renderClassify();
+}
+function clsDrop(gi,ci){
+  var b=E.board;if(b.checked||!b.sel)return;
+  var parts=b.sel.split('_');
+  if(parseInt(parts[0],10)!==gi){b.msg='請先點選同一組的項目。';renderClassify();return}
+  b.map[b.sel]=ci;b.sel=null;b.msg='';renderClassify();
+}
+function examSubmitClassify(){
+  var s=curSec(),b=E.board,mk=0;
+  s.groups.forEach(function(grp,gi){
+    var per=grp.per||s.per;
+    grp.items.forEach(function(it,ii){
+      var ci=b.map[gi+'_'+ii];
+      if(ci===it.ans)mk+=per;
+      else E.wrong.push({type:'cls',item:it.t,cats:grp.cats.slice(),ans:it.ans});
+    });
+  });
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  b.checked=true;b.msg='本節得分：'+mk+' / '+sectionMarks(s)+'%';
+  sndWin();renderClassify();
+}
+// --- venn sorting ---
+function vennLabels(){var s=curSec();return [s.leftTitle,'兩者相同',s.rightTitle]}
+function renderVenn(){
+  if(!E.board)E.board={map:{},sel:null,checked:false,msg:''};
+  var s=curSec(),b=E.board,labels=vennLabels(),zones=['left','both','right'];
+  var h=examHeader()+'<div class="card"><div class="hint">'+esc(s.intro||'')+'<br>先點選一句描述，再點選下方所屬區域；點已放入區域的描述可重新選擇。</div>';
+  var pool=[];
+  s.statements.forEach(function(st,si){if(b.map[si]===undefined)pool.push(si)});
+  if(pool.length){
+    h+='<div class="hint">未分類（先點選一句）：</div><div class="pool">';
+    pool.forEach(function(si){h+='<button class="vchip '+(b.sel===si?'sel':'')+'" '+(b.checked?'disabled':'')+' onclick="vennPick('+si+')">'+esc(s.statements[si])+'</button>';});
+    h+='</div>';
+  }
+  h+='<div class="vennzones">';
+  zones.forEach(function(z,zi){
+    h+='<div class="vzone" onclick="vennDrop(\''+z+'\')"><h4>'+esc(labels[zi])+'</h4>';
+    s.statements.forEach(function(st,si){
+      if(b.map[si]!==z)return;
+      var cls='vchip';
+      if(b.checked)cls+=(s.answers[si]===z?' ok':' no');
+      h+='<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="event.stopPropagation();vennPick('+si+')">'+esc(st)+'</button>';
+    });
+    h+='</div>';
+  });
+  h+='</div>';
+  if(b.checked){
+    h+='<div class="hintline">正確答案：';
+    s.statements.forEach(function(st,si){var li={left:0,both:1,right:2}[s.answers[si]];h+='<br>'+esc(st)+' → '+esc(labels[li]);});
+    h+='</div>';
+  }
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSection()">'+(E.sec+1>=E.paper.sections.length?'查看成績 →':'下一節 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitVenn()">提交本節</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function vennPick(si){
+  var b=E.board;if(b.checked)return;
+  if(b.map[si]!==undefined)delete b.map[si];
+  b.sel=(b.sel===si?null:si);b.msg='';renderVenn();
+}
+function vennDrop(z){
+  var b=E.board;if(b.checked||b.sel===null)return;
+  b.map[b.sel]=z;b.sel=null;b.msg='';renderVenn();
+}
+function examSubmitVenn(){
+  var s=curSec(),b=E.board,labels=vennLabels(),mk=0;
+  s.statements.forEach(function(st,si){
+    if(b.map[si]===s.answers[si])mk+=s.per;
+    else E.wrong.push({type:'venn',statement:st,labels:labels.slice(),ans:{left:0,both:1,right:2}[s.answers[si]]});
+  });
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  b.checked=true;b.msg='本節得分：'+mk+' / '+sectionMarks(s)+'%';
+  sndWin();renderVenn();
+}
+// --- ordering ---
+function renderOrder(){
+  if(!E.board)E.board={seq:[],checked:false,msg:''};
+  var s=curSec(),b=E.board;
+  var h=examHeader()+'<div class="card">'+passageHTML(s)+'<div class="hint">'+esc(s.intro||'')+'<br>點選項目，依先後次序排列；點已選的項目可取消。</div>';
+  h+='<div class="hint">你的次序：</div><div class="order-seq">';
+  if(b.seq.length===0)h+='<span style="color:#7a7fae;font-weight:700">未選擇</span>';
+  b.seq.forEach(function(idx,pos){
+    var cls='ord-chip';
+    if(b.checked)cls+=(pos<s.answer.length&&idx===s.answer[pos]?' ok':' no');
+    h+='<button class="'+cls+'" '+(b.checked?'disabled':'')+' onclick="orderRemove('+pos+')"><span class="ord-num">'+(pos+1)+'</span>'+String.fromCharCode(65+idx)+'. '+esc(s.items[idx])+'</button>';
+  });
+  h+='</div>';
+  var remaining=[];
+  s.items.forEach(function(t,i){if(b.seq.indexOf(i)<0)remaining.push(i)});
+  if(remaining.length){
+    h+='<div class="hint">未選擇的項目：</div><div class="ord-pool">';
+    remaining.forEach(function(i){h+='<button class="ord-chip" '+(b.checked?'disabled':'')+' onclick="orderAdd('+i+')"><b>'+String.fromCharCode(65+i)+'.</b> '+esc(s.items[i])+'</button>';});
+    h+='</div>';
+  }
+  if(b.checked)h+='<div class="hintline">正確次序：'+s.answer.map(function(i){return String.fromCharCode(65+i)}).join(' → ')+'</div>';
+  if(b.msg)h+='<div class="hintline">'+esc(b.msg)+'</div>';
+  if(b.checked)h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examNextSection()">'+(E.sec+1>=E.paper.sections.length?'查看成績 →':'下一節 →')+'</button></div>';
+  else h+='<div class="exam-actions"><button class="btn btn-primary" onclick="examSubmitOrder()">提交本節</button><button class="btn btn-ghost" onclick="orderClear()">清除</button></div>';
+  h+='</div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+function orderAdd(i){var b=E.board;if(b.checked||b.seq.indexOf(i)>=0)return;b.seq.push(i);b.msg='';renderOrder();}
+function orderRemove(pos){var b=E.board;if(b.checked)return;b.seq.splice(pos,1);b.msg='';renderOrder();}
+function orderClear(){var b=E.board;if(b.checked)return;b.seq=[];b.msg='';renderOrder();}
+function examSubmitOrder(){
+  var s=curSec(),b=E.board;
+  if(b.seq.length<s.items.length){b.msg='請把全部 '+s.items.length+' 項排列好。';renderOrder();return}
+  var ok=b.seq.join(',')===s.answer.join(',');
+  var mk=ok?(s.marks||s.per||0):0;
+  E.earned+=mk;E.secEarned[E.sec]=(E.secEarned[E.sec]||0)+mk;
+  if(!ok)E.wrong.push({type:'order',items:s.items.slice(),answer:s.answer.slice()});
+  b.checked=true;b.msg='本節得分：'+mk+' / '+sectionMarks(s)+'%';
+  if(ok)sndWin();else sndWrong();
+  renderOrder();
+}
+// --- exam result ---
+function wrongHTML(w){
+  var h='<div class="wrong-item">';
+  if(w.type==='mc')h+='<b>'+esc(w.q)+'</b><br>正確答案：'+'ABCD'.charAt(w.ans)+'. '+esc(w.opts[w.ans])+(w.explain?'<br>'+esc(w.explain):'');
+  else if(w.type==='wb')h+='<b>'+esc(w.q)+'</b><br>正確答案：'+esc(w.correct);
+  else if(w.type==='match')h+='<b>'+esc(w.left)+' 對應？</b><br>正確答案：'+esc(w.right[w.ans]);
+  else if(w.type==='cls')h+='<b>'+esc(w.item)+' 屬於哪一類？</b><br>正確答案：'+esc(w.cats[w.ans]);
+  else if(w.type==='venn')h+='<b>'+esc(w.statement)+'</b><br>正確答案：'+esc(w.labels[w.ans]);
+  else if(w.type==='order')h+='<b>正確的先後次序：</b><br>'+w.answer.map(function(i){return String.fromCharCode(65+i)+'. '+esc(w.items[i])}).join('<br>');
+  else if(w.type==='multi')h+='<b>'+esc(w.q)+'</b><br>正確答案：'+w.ans.map(function(i){return esc(w.opts[i])}).join('、')+(w.explain?'<br>'+esc(w.explain):'');
+  else if(w.type==='sentence')h+='<b>正確句子：</b><br>'+esc(w.answers[0].map(function(i){return w.words[i]}).join(''));
+  else if(w.type==='punc'){
+    var disp=w.text.replace(/\{(\d+)\}/g,function(m,n){return n===String(w.blank)?'（　）':w.answers[n];});
+    h+='<b>'+esc(disp)+'</b><br>正確標點：'+esc(w.correct);
+  }
+  h+='</div>';return h;
+}
+function showExamResult(){
+  var p=E.paper,tot=p.total,earned=E.earned,pct=Math.round(earned/tot*100);
+  var stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  if(!E.saved){var prev=S.stars[p.id]||0;if(stars>prev)S.stars[p.id]=stars;saveProgress();E.saved=true;sndWin();confetti();}
+  var starH='';for(var i=0;i<3;i++)starH+='<span class="'+(i<stars?'got':'no')+'">★</span>';
+  var msg=stars===3?'太棒了！幾乎全對！🎉':stars===2?'做得很好！繼續努力！👏':stars===1?'不錯！再試一次可以更好！💪':'別灰心，多練習就會進步！💪';
+  var h='<h2>'+p.title+' — 完成！</h2>';
+  h+='<div class="bigscore">'+earned+' / '+tot+'</div>';
+  h+='<div class="rsub">得分率：'+pct+'%</div>';
+  h+='<div class="rstars">'+starH+'</div><div class="rmsg">'+msg+'</div>';
+  h+='<table class="sec-table">';
+  p.sections.forEach(function(s,i){h+='<tr><td>('+s.label+') '+s.title+'</td><td>'+(E.secEarned[i]||0)+' / '+sectionMarks(s)+'</td></tr>';});
+  h+='</table>';
+  if(E.wrong.length){
+    h+='<div style="text-align:left;margin-top:14px"><h3 style="margin-bottom:8px">錯題回顧</h3>';
+    E.wrong.forEach(function(w){h+=wrongHTML(w);});
+    h+='</div>';
+  }else{h+='<div class="reward">全部答對，太厲害了！</div>';}
+  h+='<div class="rbtns"><button class="btn btn-primary" onclick="goHome()">返回主頁</button>';
+  h+='<button class="btn btn-ghost" onclick="enterPaper(\''+E.key+'\')">再挑戰一次</button>';
+  if(E.wrong.length)h+='<button class="btn btn-gold" onclick="retryWrong()">練錯題 ('+E.wrong.length+')</button>';
+  h+='</div>';
+  document.getElementById('examResultBox').innerHTML=h;
+  showScreen('exam-result');
+}
+// --- retry wrong questions ---
+function buildOptions(correct,pool){
+  var opts=[correct],rest=shuffle(pool.filter(function(x){return x!==correct}));
+  for(var i=0;i<rest.length&&opts.length<4;i++)opts.push(rest[i]);
+  shuffle(opts);
+  return {opts:opts,ans:opts.indexOf(correct)};
+}
+function retryWrong(){
+  var qs=[];
+  E.wrong.forEach(function(w){
+    if(w.type==='mc'){qs.push({q:w.q,opts:w.opts.slice(),ans:w.ans,explain:w.explain,passage:w.passage||''});}
+    else if(w.type==='wb'){var o1=buildOptions(w.correct,w.bank);qs.push({q:w.q,opts:o1.opts,ans:o1.ans,explain:'正確答案：'+w.correct});}
+    else if(w.type==='match'){var o2=buildOptions(w.right[w.ans],w.right);qs.push({q:w.left+' 對應哪一項？',opts:o2.opts,ans:o2.ans,explain:'正確答案：'+w.right[w.ans]});}
+    else if(w.type==='cls'){var o3=buildOptions(w.cats[w.ans],w.cats);qs.push({q:w.item+' 屬於哪一類？',opts:o3.opts,ans:o3.ans,explain:'正確答案：'+w.cats[w.ans]});}
+    else if(w.type==='venn'){var o4=buildOptions(w.labels[w.ans],w.labels);qs.push({q:w.statement+' 屬於哪個區域？',opts:o4.opts,ans:o4.ans,explain:'正確答案：'+w.labels[w.ans]});}
+    else if(w.type==='order'){
+      var correct=w.answer.map(function(i){return String.fromCharCode(65+i)}).join(' → ');
+      var opts=[correct],guard=0;
+      while(opts.length<4&&guard++<60){
+        var perm=shuffle(w.items.map(function(_,i){return i}));
+        var lab=perm.map(function(i){return String.fromCharCode(65+i)}).join(' → ');
+        if(opts.indexOf(lab)<0)opts.push(lab);
+      }
+      shuffle(opts);
+      qs.push({q:'正確的先後次序是？（'+w.items.map(function(t,i){return String.fromCharCode(65+i)+'. '+t}).join('；')+'）',opts:opts,ans:opts.indexOf(correct),explain:'正確次序：'+correct});
+    }
+    else if(w.type==='multi'){
+      var correct2=w.opts[w.ans[0]];
+      var pool2=w.opts.filter(function(o,i){return w.ans.indexOf(i)<0});
+      var o5=buildOptions(correct2,pool2);
+      qs.push({q:'以下哪一項是正確答案之一？',opts:o5.opts,ans:o5.ans,explain:'正確答案包括：'+w.ans.map(function(i){return w.opts[i]}).join('、'),passage:w.passage||''});
+    }
+    else if(w.type==='sentence'){
+      var correct3=w.answers[0].map(function(i){return w.words[i]}).join('');
+      var opts3=[correct3],guard3=0;
+      while(opts3.length<4&&guard3++<80){
+        var p3=shuffle(w.words.slice()).join('');
+        if(opts3.indexOf(p3)<0)opts3.push(p3);
+      }
+      shuffle(opts3);
+      qs.push({q:'以下哪一句是正確的句子？',opts:opts3,ans:opts3.indexOf(correct3),explain:'正確句子：'+correct3});
+    }
+    else if(w.type==='punc'){
+      var disp=(w.text||'').replace(/\{(\d+)\}/g,function(m,n){return n===String(w.blank)?'（　）':w.answers[n];});
+      var o6=buildOptions(w.correct,PUNCT);
+      qs.push({q:'在以下句子的空格應填甚麼標點？'+disp,opts:o6.opts,ans:o6.ans,explain:'正確答案：'+w.correct});
+    }
+  });
+  qs.forEach(shuffleChoice);
+  E.retry=qs;E.retryIdx=0;E.retryAnsDone=false;
+  showScreen('exam');renderRetry();
+}
+function renderRetry(){
+  if(E.retryIdx>=E.retry.length){renderRetryDone();return}
+  var q=E.retry[E.retryIdx];
+  var h='<div class="exam-progress"><span>錯題再練 '+(E.retryIdx+1)+' / '+E.retry.length+'</span><span class="ep-marks">點選答案</span></div>';
+  h+='<div class="card">';
+  if(q.passage)h+='<details class="passage" open><summary>閱讀文章（可收起）</summary><div class="p-body">'+esc(q.passage)+'</div></details>';
+  h+='<div class="qtext">'+esc(q.q)+'</div>';
+  var letters='ABCD';
+  q.opts.forEach(function(o,i){h+='<button class="opt" onclick="retryAns(this,'+i+')"><span class="ltag">'+letters.charAt(i)+'</span><span>'+esc(o)+'</span></button>';});
+  h+='<div class="fb" id="retryFb"></div><div class="next-row" id="retryNextRow" style="display:none"><button class="btn btn-primary" onclick="retryNext()">'+(E.retryIdx+1>=E.retry.length?'完成 →':'下一題 →')+'</button></div></div>';
+  document.getElementById('screen-exam').innerHTML=h;
+  E.retryAnsDone=false;
+}
+function retryAns(el,idx){
+  if(E.retryAnsDone)return;
+  E.retryAnsDone=true;
+  var q=E.retry[E.retryIdx],opts=document.querySelectorAll('#screen-exam .opt');
+  opts.forEach(function(o){o.disabled=true});
+  var ok=idx===q.ans;
+  if(ok){el.classList.add('correct');sndCorrect();}else{el.classList.add('wrong');if(opts[q.ans])opts[q.ans].classList.add('correct');sndWrong();}
+  var fb=document.getElementById('retryFb');
+  fb.className='fb show '+(ok?'ok':'bad');
+  fb.innerHTML='<div class="fb-title">'+(ok?'✓ 答對了！':'✗ 再記一次')+'</div>'+(ok?'':('正確答案：'+'ABCD'.charAt(q.ans)+'. '+esc(q.opts[q.ans])+'<br>'))+(q.explain?esc(q.explain):'');
+  document.getElementById('retryNextRow').style.display='';
+}
+function retryNext(){E.retryIdx++;renderRetry();}
+function renderRetryDone(){
+  var h='<div class="round-banner">錯題再練完成！</div><div class="card result-hero"><h2>💪 温故知新，做得很好！</h2><p class="rsub">你已經把錯題再練一次，記得看清楚正確答案。</p><div class="rbtns"><button class="btn btn-primary" onclick="showScreen(\'exam-result\')">返回成績表</button><button class="btn btn-ghost" onclick="goHome()">返回主頁</button></div></div>';
+  document.getElementById('screen-exam').innerHTML=h;
+}
+
+// UTILS
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function shuffleChoice(q){
+  if(!q||!q.opts||q.ans===undefined)return;
+  var pairs=q.opts.map(function(o,i){return {o:o,i:i}});
+  shuffle(pairs);
+  var old=q.ans;
+  q.opts=pairs.map(function(p){return p.o});
+  if(Object.prototype.toString.call(old)==='[object Array]'){
+    q.ans=old.map(function(a){
+      for(var i=0;i<pairs.length;i++){if(pairs[i].i===a)return i;}
+      return -1;
+    }).sort(function(a,b){return a-b});
+  }else{
+    for(var j=0;j<pairs.length;j++){if(pairs[j].i===old){q.ans=j;break;}}
+  }
+}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function typeLabel(t){return{mc:'選擇題',tf:'是非題',fill:'填充題',multi:'多選題'}[t]||t}
+function resetAll(){if(confirm('確定要重設所有進度嗎？')){S.stars={};saveProgress();renderHome();totalStars()}}
+
+// INIT
+loadProgress();setMode('single');renderHome();showScreen('home');
+</script>
+<script>
+(function(){
+  var PWD='yau';
+  var ls=document.getElementById('lockScreen');
+  var app=document.getElementById('app');
+  var inp=document.getElementById('pwdInput');
+  var btn=document.getElementById('pwdBtn');
+  var err=document.getElementById('pwdErr');
+  function unlock(){
+    var v=inp.value.trim();
+    if(v===PWD){
+      ls.style.display='none';
+      app.style.display='';
+    }else{
+      err.style.display='';
+      inp.value='';
+      inp.focus();
+    }
+  }
+  btn.addEventListener('click',unlock);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')unlock()});
+  inp.focus();
+})();
+</script>
+</body>
+</html>
