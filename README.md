@@ -15,6 +15,21 @@ play, no frameworks and no CDN.
 - **第一段考題型重溫卷** — 按學校第一段考題型改編的 100 分點選卷（非原卷）
 - **第二段考預測模擬卷** — 同格式 100 分預測卷（非學校官方試卷）
 
+## Summary Enhancement
+
+Every unit and the 隨機小測 finish with a **學習報告**:
+
+- skill-by-skill performance (e.g. 近義詞辨析, 關聯詞, 記敘文閱讀);
+- weak skills with a matching 溫習卡 and a short improvement tip;
+- a review of the questions she got wrong (her answer, correct answer and
+  explanation);
+- a **「立即加強練習」** button that replays the missed questions and then serves
+  related questions from a built-in practice bank, with a before/after
+  comparison by skill.
+
+Reports are shown after the lesson only; stars are saved between sessions.
+Mock papers keep their existing per-section scores and 錯題再練.
+
 ## Modes
 
 - **單人模式** — 自己挑戰，收集星星。
@@ -34,7 +49,9 @@ reordering, punctuation); children never need to type Chinese.
    <https://kennethgame2021-hub.github.io/p5-chinese-game/>
 2. Enter the family password (ask a parent).
 3. Pick a unit or a paper. Read the review cards, then answer.
-4. Stars are saved in the browser with `localStorage`.
+4. After a unit, read the 學習報告, then press 「立即加強練習」 to practise the
+   weak skills straight away.
+5. Stars are saved in the browser with `localStorage`.
 
 ## Exam inference
 
