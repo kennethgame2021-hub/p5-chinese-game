@@ -283,7 +283,7 @@ body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,san
 <div id="screen-home" class="screen">
   <div class="hero">
     <h1>小五中文科學習遊戲</h1>
-    <p>第二段考準備 &#9733; 詞語運用、句子加工、標點、閱讀理解 + 中閱特訓<br>全部答案點選作答，毋須打字；每次進入單元會隨機抽題，不會每次都做同一批題目。</p>
+    <p>第二段考準備 &#9733; 詞語運用、句子加工、標點、閱讀理解（中閱篇章已併入各訓練及閱讀單元）<br>全部答案點選作答，毋須打字；每次進入單元會隨機抽題，不會每次都做同一批題目。</p>
   </div>
   <div class="card">
     <div class="modes">
@@ -302,8 +302,6 @@ body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,san
   </div>
   <h2 class="sec-title">第二段考能力訓練 <span class="tag t3">閱讀理解 + 語文運用</span></h2>
   <div class="unit-grid" id="newUnitGrid"></div>
-  <h2 class="sec-title">中閱特訓（補習題） <span class="tag t3">篇章閱讀 + 語文運用</span></h2>
-  <div class="unit-grid" id="zhongyueUnitGrid"></div>
   <h2 class="sec-title">模擬試卷 <span class="tag t3">第一段考重溫 + 第二段考預測</span></h2>
   <div class="paper-grid" id="newPaperGrid"></div>
   <div class="card analysis-card">
@@ -369,7 +367,7 @@ var PGEO='香港雖然是高樓林立的城市，卻藏着世界級的自然奇�
 
 var MAIN_UNIT_KEYS=['u1','u2','u3','u4','u5','u6','u7','u8','u9'];
 var ZHONGYUE_KEYS=['z1','z2','z3','z4','z5','z6','z7','z8'];
-var UNIT_KEYS=MAIN_UNIT_KEYS.concat(ZHONGYUE_KEYS);
+var UNIT_KEYS=MAIN_UNIT_KEYS.slice();
 var DATA={
 
 u1:{
@@ -487,12 +485,12 @@ TF('「春天裏，我們去郊遊；夏天裏，我們去賞荷；秋天裏，�
 ]},
 
 u6:{
-id:'u6',num:'閱讀 1',title:'記敘文：外婆的舊手錶',tag:'人物、線索、道理',cls:'uc6',
-review:[
-{t:'文章線索',d:'全文圍繞「一隻舊手錶」展開：外婆買錶、作者拖延、外婆教導、作者改變、外婆送錶。手錶既是物件，也是道理的象徵。'},
-{t:'人物描寫',d:'外婆每天清晨起牀、從不遲到、不埋怨，屬行動描寫；她說「時間不會停下來等人」，屬語言描寫，表現她珍惜時間和負責任。'},
-{t:'主旨',d:'文章通過外婆和舊手錶，說明要珍惜時間、做事有責任感；外婆的教導改變了作者做功課拖延的壞習慣。'}
-],
+ id:'u6',num:'閱讀 1',title:'記敘文：記事寫人',tag:'人物、線索、道理、主旨',cls:'uc6',
+ review:[
+ {t:'記敘文閱讀策略',d:'先找時間、地點、人物、起因、經過、結果，再留意反覆出現的事物和轉折位；這些往往是文章線索。'},
+ {t:'人物描寫與推斷',d:'外貌寫外形，行動寫做法，語言寫說話，心理寫想法。推斷人物性格時，要用文中的例子支持。'},
+ {t:'主旨與教訓',d:'用一兩句話概括全文主旨，並找出作者想我們明白的道理；主旨通常在文章末段點出。'}
+ ],
 questions:[
 RMC(PWATCH,'外婆每天清晨五時起牀，主要做甚麼？',['先準備早餐，再到工廠上班','到公園做運動','替作者溫習功課','到市場買手錶'],0,'第二段寫明她先準備早餐，再到工廠上班。'),
 RMC(PWATCH,'第二段「錶帶早已褪色」中的「褪色」是指：',['顏色變淡','變得更鮮豔','變得破爛','沾滿灰塵'],0,'「褪色」指顏色慢慢變淡。'),
@@ -507,12 +505,12 @@ RTF(PWATCH,'作者現在認為舊手錶完全沒有價值。',false,'作者珍�
 ]},
 
 u7:{
-id:'u7',num:'閱讀 2',title:'說明文：仙人掌',tag:'特點、適應、說明手法',cls:'uc2',
-review:[
-{t:'說明文特點',d:'說明文重準確、有條理，常用分類、舉例、比較、數字等方法，目的是介紹事物或解釋道理。'},
-{t:'仙人掌的適應',d:'葉子退化成硬刺，減少水分蒸發；根系發達，下雨時大量吸水；莖肥厚，儲存水分；折斷的莖可「落地生根」。'},
-{t:'主旨',d:'文章介紹仙人掌在沙漠生存的本領和淨化空氣的用途，讚美它頑強的生命力和無私奉獻。'}
-],
+ id:'u7',num:'閱讀 2',title:'說明文：事物與科普',tag:'特點、說明手法、數字、比較',cls:'uc2',
+ review:[
+ {t:'說明文閱讀策略',d:'先找說明對象，再找它的特點。說明文重準確、有條理，答案要按原文，不要自己猜想。'},
+ {t:'說明方法',d:'常見方法：舉例子、列數字、作比較、打比方、描述和引用。看到「像、好像」是比喻說明，看到數據是數字說明。'},
+ {t:'段意與主旨',d:'用「誰／甚麼＋有甚麼特點＋有甚麼作用」概括段意；主旨通常是介紹事物特點或說明道理。'}
+ ],
 questions:[
 RMC(PCACTUS,'仙人掌身上的刺其實是甚麼？',['葉子','根','花','果實'],0,'第一段寫明「這些尖刺其實是它的葉子」。'),
 RMC(PCACTUS,'下列哪一項不是仙人掌能在沙漠生存的原因？',['外形是橢圓形','根系十分發達','莖長得又肥又厚','葉子變成硬刺'],0,'外形橢圓只是外觀，不是生存原因。'),
@@ -527,12 +525,12 @@ RTF(PCACTUS,'仙人掌只可以在沙漠生長，移到其他地方便會枯死�
 ]},
 
 u8:{
-id:'u8',num:'閱讀 3',title:'記敘文：拾荒的老婆婆',tag:'人物形象、推斷、主旨',cls:'uc4',
-review:[
-{t:'人物形象',d:'老婆婆頭髮花白、背彎、衣服褪色有補丁，屬外貌描寫；她每天推車上斜坡、抹汗再走，屬行動描寫，表現她堅毅勤勞。'},
-{t:'推斷與詞義',d:'「語塞」指一時說不出話。推斷結局要根據文中線索：老婆婆年紀大、工作吃力、有一天不再出現，可推斷她可能生病或去世。'},
-{t:'主旨',d:'文章讚揚老婆婆自力更生、不倚賴別人，並願意把援助留給更有需要的人；作者從她身上學會尊重和關懷。'}
-],
+ id:'u8',num:'閱讀 3',title:'記敘文：記事抒情',tag:'人物形象、推斷、主旨、教訓',cls:'uc4',
+ review:[
+ {t:'記敘文閱讀策略',d:'先找六要素和事情經過，再留意人物的心情變化和轉折；記事文常在事件中抒發感受。'},
+ {t:'人物形象與推斷',d:'從外貌、行動、語言和心理描寫分析人物性格；推斷結局或心情時，要根據文中線索，不要憑空猜想。'},
+ {t:'主旨與教訓',d:'概括全文主旨，並找出作者得到的教訓或啟示；注意首段和末段的關鍵句。'}
+ ],
 questions:[
 RMC(POLD,'第一段主要描寫老婆婆的：',['外貌和行動','家庭背景','說話方式','居住環境'],0,'頭髮、背、衣服屬外貌；推車、走路屬行動。'),
 RMC(POLD,'老婆婆每天推車上斜坡，是要：',['到回收場賣回收物','到市場買菜','到公園散步','到車站等車'],0,'文中寫她推着報紙、汽水罐等到回收場。'),
@@ -547,12 +545,12 @@ RTF(POLD,'本文讚揚老婆婆自力更生、無私助人。',true,'她靠拾�
 ]},
 
 u9:{
-id:'u9',num:'閱讀 4',title:'遊記：地質公園',tag:'遠觀近觀、科學說明、保育',cls:'uc6',
-review:[
-{t:'遊記特點',d:'遊記按時間和地點順序記敘，常加入描寫和感受。本文先乘船遠觀，再上岸近觀，最後寫保育體會。'},
-{t:'遠觀與近觀',d:'遠觀：六角柱懸崖像巨型梳子，梳理大海波浪。近觀：萬宜水庫東壩石壁被扭曲摺疊，像天然壁畫，岩石紋理分明。'},
-{t:'科學說明',d:'火山爆發時岩漿遇冷收縮，冷卻從六邊向內進行，再經長年風化和侵蝕，形成六角柱；岩石形成需億萬年，破壞後無法復原。'}
-],
+ id:'u9',num:'閱讀 4',title:'遊記與描寫文',tag:'遊覽路線、遠觀近觀、景物描寫、感受',cls:'uc6',
+ review:[
+ {t:'遊記閱讀策略',d:'遊記多按時間和地點順序記敘，留意遊覽路線、所見景物和作者的感受；主旨通常包括「遊覽經過＋感受」。'},
+ {t:'描寫手法與修辭',d:'靜態描寫寫外形和顏色，動態描寫寫動作和變化；感官包括視覺、聽覺、嗅覺、味覺和觸覺。比喻、擬人和誇張要分清。'},
+ {t:'主旨與感受',d:'用一兩句話概括作者寫了甚麼景物、抒發甚麼感受；留意段末的抒情句。'}
+ ],
 questions:[
 RMC(PGEO,'考察團首先乘船觀賞哪裏的岩石？',['糧船灣洲六角柱石岩岸','萬宜水庫東壩','太平山山頂','大埔海濱'],0,'第二段寫先乘船繞着糧船灣洲航行，觀賞六角形岩柱。'),
 RMC(PGEO,'遠看六角柱懸崖，作者把它比喻為：',['巨型密齒梳子','一把雨傘','一幅圖畫','一座城堡'],0,'文中寫「像一把巨大的梳子，正梳理着大海的波浪」。'),
@@ -1047,11 +1045,12 @@ var TAGS={
 };
 Object.keys(TAGS).forEach(function(k){DATA[k].questions.forEach(function(q,i){q.skill=TAGS[k][i]})});
 var SKILL_REVIEW={
- u1:{synonym:0,idiom:1,wordMeaning:2},u2:{conj:0,rhetoric:1,quotation:2,wordMeaning:1,spelling:2},
+ u1:{synonym:0,idiom:1,wordMeaning:2,spelling:2},u2:{conj:0,rhetoric:1,quotation:2,wordMeaning:1,spelling:2,expository:1},
  u3:{rewrite:0,expand:1,rhetoric:1,reorder:2},u4:{sentenceMeaning:0,paragraph:1,order:2},
- u5:{punct:0,rhetoric:1,quotation:2},u6:{narrative:0,inference:1,mainIdea:2},
- u7:{expository:0,inference:1,mainIdea:2},u8:{narrative:0,inference:1,mainIdea:2},
- u9:{travel:0,expository:1,inference:1,mainIdea:2},
+ u5:{punct:0,rhetoric:1,quotation:2},u6:{narrative:0,inference:1,mainIdea:2,wordMeaning:0},
+ u7:{expository:0,inference:1,mainIdea:2,narrative:0,wordMeaning:0,paragraph:2,synonym:0,spelling:0},
+ u8:{narrative:0,inference:1,mainIdea:2,wordMeaning:0,rhetoric:1,sentenceMeaning:1,synonym:2,paragraph:2},
+ u9:{travel:0,narrative:1,inference:1,mainIdea:2,wordMeaning:1,rhetoric:1,paragraph:2,synonym:2,spelling:2,order:2,sentenceMeaning:2},
  z1:{narrative:0,travel:0,inference:0,mainIdea:0,wordMeaning:2,idiom:2,synonym:2,punct:2,rhetoric:1,order:1,reorder:2,sentenceMeaning:2,paragraph:2,spelling:2},
  z2:{travel:0,narrative:0,inference:0,mainIdea:0,paragraph:0,wordMeaning:2,idiom:2,punct:2,order:2,reorder:2,expository:2,quotation:2,spelling:2},
  z3:{travel:0,narrative:0,inference:0,mainIdea:0,wordMeaning:2,rhetoric:1,punct:2,idiom:2,reorder:2,order:2,sentenceMeaning:2,paragraph:2,expand:2,quotation:2},
@@ -1062,6 +1061,31 @@ var SKILL_REVIEW={
  z8:{expository:0,mainIdea:0,wordMeaning:2,paragraph:1,punct:2,conj:2,expand:2,reorder:2,synonym:2,sentenceMeaning:2}
 };
 Object.keys(SKILL_REVIEW).forEach(function(k){DATA[k].skillReview=SKILL_REVIEW[k]});
+// Merge the hidden 中閱特訓 source banks into the original lesson banks.
+// Reading questions stay with their article; language questions go by skill.
+function zhongyueTarget(q){
+ if(q.passage){
+  if(q.passage===P_ISLAND||q.passage===P_CHEUNG||q.passage===P_SEA||q.passage===P_TEKAPO)return 'u9';
+  if(q.passage===P_RING||q.passage===P_MOGAO||q.passage===P_FROG||q.passage===P_BURGER)return 'u7';
+  if(q.passage===P_STORE)return 'u6';
+  if(q.passage===P_SPARROW)return 'u8';
+ }
+ switch(q.skill){
+  case 'wordMeaning':case 'synonym':case 'idiom':case 'spelling':return 'u1';
+  case 'conj':case 'rhetoric':case 'quotation':return 'u2';
+  case 'rewrite':case 'expand':case 'reorder':return 'u3';
+  case 'sentenceMeaning':case 'paragraph':case 'order':return 'u4';
+  case 'punct':return 'u5';
+  case 'narrative':case 'inference':case 'mainIdea':return 'u6';
+  case 'expository':return 'u2';
+  case 'travel':return 'u9';
+ }
+ return 'u4';
+}
+ZHONGYUE_KEYS.forEach(function(k){
+ var src=DATA[k];if(!src)return;
+ src.questions.forEach(function(q){DATA[zhongyueTarget(q)].questions.push(q)});
+});
 function PMC(q,o,a,e,s){return{type:'mc',q:q,opts:o,ans:a,explain:e,skill:s}}
 function PTF(q,a,e,s){return{type:'tf',q:q,ans:a,explain:e,skill:s}}
 var PRACTICE={
@@ -1428,7 +1452,7 @@ note:'第一段考資料來自學校試卷照片，本卷只保留題型並改�
 // STATE
 var S={mode:'single',cur:null,rq:[],ri:0,pts:[0,0],turn:0,stars:{},sound:true,names:['爸爸','孩子'],log:[[],[]],report:null,pr:null,reviewFromReport:false};
 var LS_KEY='p5_chinese_v1';
-function loadProgress(){try{var d=localStorage.getItem(LS_KEY);if(d)S.stars=JSON.parse(d)}catch(e){}}
+function loadProgress(){try{var d=localStorage.getItem(LS_KEY);if(d)S.stars=JSON.parse(d);var ok={};UNIT_KEYS.concat(['quiz']).forEach(function(k){ok[k]=1});PAPER_KEYS.forEach(function(k){ok[PAPERS[k].id]=1});var changed=false;Object.keys(S.stars).forEach(function(k){if(!ok[k]){delete S.stars[k];changed=true}});if(changed)saveProgress()}catch(e){}}
 function saveProgress(){try{localStorage.setItem(LS_KEY,JSON.stringify(S.stars))}catch(e){}}
 function totalStars(){var t=0;for(var k in S.stars)t+=S.stars[k];return t}
 
@@ -1503,8 +1527,7 @@ function renderPaperGrid(elId,keys){
   pg.innerHTML=ph;
 }
 function renderHome(){
-  renderUnitGrid('newUnitGrid',MAIN_UNIT_KEYS.concat(['quiz']));
-  renderUnitGrid('zhongyueUnitGrid',ZHONGYUE_KEYS);
+  renderUnitGrid('newUnitGrid',UNIT_KEYS.concat(['quiz']));
   renderPaperGrid('newPaperGrid',PAPER_KEYS);
   document.getElementById('totalStars').textContent=totalStars();
   document.getElementById('maxStars').textContent=maxStars();

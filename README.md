@@ -12,7 +12,7 @@ play, no frameworks and no CDN.
 - **句義・段義・排句** — 言外之意、找中心句、排句成段
 - **標點・修辭** — 冒號、頓號、引號、省略號；修辭辨析
 - **閱讀理解** — 記敘文《外婆的舊手錶》、說明文《仙人掌》、人物記敘《拾荒的老婆婆》、遊記《地質公園》
-- **中閱特訓（補習題）** — 八個中閱特訓單元：無人小島、長洲遊記、海邊景色、特卡波湖＋游泳圈、雜貨店老闆、麻雀、莫高窟、盧氏小樹蛙＋漢堡包，配標點、成語、修辭、重組、排句、說明方法、句義段義等語文運用題
+- **中閱篇章（已併入各單元）** — 中閱補習篇章按文體併入閱讀1–4（記敘文、說明文、遊記與描寫文），語文運用題按能力併入訓練1–5；不再另設中閱特訓卡
 - **第一段考題型重溫卷** — 按學校第一段考題型改編的 100 分點選卷（非原卷）
 - **第二段考預測模擬卷** — 同格式 100 分預測卷（非學校官方試卷）
 
@@ -35,7 +35,7 @@ Mock papers keep their existing per-section scores and 錯題再練.
 
 - **單人模式** — 自己挑戰，收集星星。
 - **親子對戰** — 家長與孩子輪流出戰。
-- **九個能力單元 + 八個中閱特訓單元 + 隨機小測** — 每單元先看溫習卡，再從題庫隨機抽 10 題作答；每次重新進入都會抽到不同組合。小測從全部單元隨機抽 20 題。
+- **九個單元 + 隨機小測** — 訓練1–5（詞語、句子、標點等）及閱讀1–4（記敘文、說明文、遊記與描寫文），中閱篇章已併入；每單元先看溫習卡，再從題庫隨機抽 10 題作答，每次重新進入都會抽到不同組合。小測從全部單元隨機抽 20 題。
 - **第一段考題型重溫卷** — 100 分、12 節：供詞填充、不供詞填充、詞義辨析、以詞代意、改寫擴張、重組、句義段義、排句、標點、三篇閱讀理解。
 - **第二段考預測模擬卷** — 100 分、12 節，題型與第一段考相同但換上全新文章。
 - **考試分析與攻略** — 列出第一段考題型分佈、第二段考預測和每節答題技巧。
@@ -89,7 +89,7 @@ interface:
 
 ```
 build-sources/p5-chinese-game/
-  units.js        # add u10, u11... (MAIN_UNIT_KEYS) or z9... (ZHONGYUE_KEYS)
+  units.js        # u1–u9 main lessons; z1–z8 are hidden 中閱 source banks
   paperFirst.js   # PAPER_KEYS + PAPERS.A (first-exam format replay)
   paperSecond.js  # PAPERS.S (second-exam prediction) + ANALYSIS
   shell.html      # engine and UI (rarely needs changes)
@@ -99,7 +99,9 @@ build-sources/p5-chinese-game/
 Give each new unit a `cls` of `uc1`–`uc6` to reuse the existing card colours
 (the quiz keeps `ucm`). Set `draw: 10` on a unit to show 10 random questions per
 round from a larger bank; append more questions to `questions:[...]` at any time
-and the totals and random draw update automatically. A new paper should keep the
+and the totals and random draw update automatically. New 中閱 questions go into
+the hidden z banks; `zhongyueTarget` merges them into u1–u9 by passage/skill at
+load time, so no separate cards are shown. A new paper should keep the
 same 12-section/100-mark pattern unless the school confirms a different format.
 
 After editing, run:
@@ -120,8 +122,9 @@ When the school confirms the second-exam lessons, add the new unit(s) and update
   classes and scores were removed.
 - Reading passages are based on the source materials; the game does not
   reproduce the school paper or workbook in full.
-- The 中閱特訓 passages are adapted from the family's 中閱 workbook (五年級二、
-  五年級三), with open-ended writing tasks converted into tap-only questions.
+- The 中閱 passages are adapted from the family's 中閱 workbook (五年級二、
+  五年級三), with open-ended writing tasks converted into tap-only questions;
+  they are merged into the nine main lessons rather than shown as separate cards.
 - Open-ended question types are converted to tap-only options.
 - The game stores progress only in the current browser; 「重設全部進度」 clears it.
 - Sound is on by default and can be muted; all visuals are inline (no external
