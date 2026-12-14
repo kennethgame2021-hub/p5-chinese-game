@@ -1,4 +1,4 @@
-# 小五中文科學習遊戲（第二段考）
+﻿# 小五中文科學習遊戲（第二段考）
 
 A single-file browser game for Primary 5 Chinese (中文科) second-term exam
 revision. It runs offline by opening `index.html`; no build step is needed to
@@ -37,7 +37,7 @@ Mock papers keep their existing per-section scores and 錯題再練.
 - **親子對戰** — 家長與孩子輪流出戰。
 - **九個單元 + 隨機小測** — 訓練1–5（詞語、句子、標點等）及閱讀1–4（記敘文、說明文、遊記與描寫文），中閱篇章已併入；每單元先看溫習卡，再從題庫隨機抽 10 題作答，每次重新進入都會抽到不同組合。小測從全部單元隨機抽 20 題。
 - **第一段考題型重溫卷** — 100 分、12 節：供詞填充、不供詞填充、詞義辨析、以詞代意、改寫擴張、重組、句義段義、排句、標點、三篇閱讀理解。
-- **第二段考預測模擬卷** — 100 分、12 節，題型與第一段考相同但換上全新文章。
+- **第二段考預測模擬卷** — 100 分、12 節，題型與第一段考相同，並以中閱五年級四、五題庫更新（破折號、書名號、成語、句類等）。
 - **考試分析與攻略** — 列出第一段考題型分佈、第二段考預測和每節答題技巧。
 - **錯題再練** — 模擬卷完成後，可把錯題變成點選式 MC 再練。
 
@@ -77,10 +77,11 @@ three reading passages:
 | 十三 | 閱讀理解（乙） | 20% | 描寫文：雨中校園 |
 | 十三 | 閱讀理解（丙） | 10% | 實用文：店舖海報 |
 
-The predicted paper mirrors the same format with fresh passages. It is clearly
-labelled as a prediction, not an official school paper. The workbook passages
-were used to design the skill units, but the passages and questions in the game
-are rewritten originals.
+The predicted paper mirrors the same format and now draws on the updated 中閱
+banks (五年級四、五): its language sections use the latest workbook items
+(破折號、書名號、成語、句類、雙重否定), and its three reading sections use
+adapted workbook passages (安徒生、舞獅、南丫島日記). It is clearly labelled
+as a prediction, not an official school paper.
 
 ## Extending for later lessons
 
@@ -89,7 +90,7 @@ interface:
 
 ```
 build-sources/p5-chinese-game/
-  units.js        # u1–u9 main lessons; z1–z8 are hidden 中閱 source banks
+  units.js        # u1–u9 main lessons; z1–z15 are hidden 中閱 source banks
   paperFirst.js   # PAPER_KEYS + PAPERS.A (first-exam format replay)
   paperSecond.js  # PAPERS.S (second-exam prediction) + ANALYSIS
   shell.html      # engine and UI (rarely needs changes)
@@ -123,8 +124,9 @@ When the school confirms the second-exam lessons, add the new unit(s) and update
 - Reading passages are based on the source materials; the game does not
   reproduce the school paper or workbook in full.
 - The 中閱 passages are adapted from the family's 中閱 workbook (五年級二、
-  五年級三), with open-ended writing tasks converted into tap-only questions;
-  they are merged into the nine main lessons rather than shown as separate cards.
+  五年級三、五年級四、五年級五), with open-ended writing tasks converted into
+  tap-only questions; they are merged into the nine main lessons rather than
+  shown as separate cards.
 - Open-ended question types are converted to tap-only options.
 - The game stores progress only in the current browser; 「重設全部進度」 clears it.
 - Sound is on by default and can be muted; all visuals are inline (no external
